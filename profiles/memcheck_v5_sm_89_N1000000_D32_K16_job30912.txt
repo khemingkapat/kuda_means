@@ -1,0 +1,5 @@
+========= COMPUTE-SANITIZER
+[v5] streaming plan: chunks=1, chunk_cap=10000, streams=1, reduction=shared (smem=4160 B/block, limit=101376 B, centroids=__constant__)
+[kuda_means] version=v5 hw="NVIDIA GeForce RTX 4090" commit=unknown N=10000 D=32 K=16 iters=5 sse=1740336.3676 kernel_ms=6.8684 e2e_ms=7.5332 ms_per_iter=1.3737
+[verify] status=PASS assignment_mismatches=0 max_centroid_abs_diff=0.000000e+00 sse_rel_diff=0.000000e+00
+========= ERROR SUMMARY: 0 errors
