@@ -1,0 +1,96 @@
+WARNING: CPU IP/backtrace sampling not supported, disabling.
+Try the 'nsys status --environment' command to learn more.
+
+WARNING: CPU context switch tracing not supported, disabling.
+Try the 'nsys status --environment' command to learn more.
+
+[v5] streaming plan: chunks=31, chunk_cap=32768, streams=3, reduction=shared (smem=4160 B/block, limit=101376 B, centroids=__constant__)
+[kuda_means] version=v5 hw="NVIDIA GeForce RTX 4090" commit=unknown N=1000000 D=32 K=16 iters=10 sse=142836462.5948 kernel_ms=17.2907 e2e_ms=57.4600 ms_per_iter=1.7291
+Generating '/tmp/nsys-report-dd1a.qdstrm'
+[1/8] [0%                          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.nsys-rep[1/8] [0%                          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.nsys-rep[1/8] [6%                          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.nsys-rep[1/8] [12%                         ] nsys_v5_sm_89_N1000000_D32_K16_job30912.nsys-rep[1/8] [=====================87%    ] nsys_v5_sm_89_N1000000_D32_K16_job30912.nsys-rep[1/8] [========================100%] nsys_v5_sm_89_N1000000_D32_K16_job30912.nsys-rep[1/8] [========================100%] nsys_v5_sm_89_N1000000_D32_K16_job30912.nsys-rep
+[2/8] [0%                          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [1%                          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [2%                          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [3%                          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [4%                          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [5%                          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [6%                          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [7%                          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [8%                          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [9%                          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [10%                         ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [11%                         ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [12%                         ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [13%                         ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [14%                         ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=15%                        ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=16%                        ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=17%                        ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [==18%                       ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [==19%                       ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [==20%                       ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [==21%                       ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [===22%                      ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [===23%                      ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [===24%                      ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [====25%                     ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [====26%                     ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [====27%                     ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [====28%                     ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=====29%                    ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=====30%                    ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=====31%                    ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=====32%                    ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [======33%                   ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [======34%                   ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [======35%                   ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=======36%                  ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=======37%                  ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=======38%                  ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=======39%                  ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [========40%                 ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [========41%                 ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [========42%                 ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=========43%                ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=========44%                ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=========45%                ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=========46%                ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [==========47%               ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [==========48%               ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [==========49%               ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [===========50%              ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [===========51%              ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [===========52%              ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [===========53%              ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [============54%             ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [============55%             ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [============56%             ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [============57%             ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=============58%            ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=============59%            ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=============60%            ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [==============61%           ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [==============62%           ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [==============63%           ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [==============64%           ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [===============65%          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [===============66%          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [===============67%          ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [================68%         ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [================69%         ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [================70%         ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [================71%         ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=================72%        ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=================73%        ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=================74%        ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [==================75%       ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [==================76%       ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [==================77%       ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [==================78%       ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [===================79%      ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [===================80%      ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [===================81%      ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [===================82%      ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [====================83%     ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [====================84%     ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [====================85%     ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=====================86%    ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=====================87%    ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=====================88%    ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=====================89%    ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [======================90%   ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [======================91%   ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [======================92%   ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=======================93%  ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=======================94%  ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=======================95%  ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [=======================96%  ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [========================97% ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [========================98% ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [========================99% ] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [========================100%] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite[2/8] [========================100%] nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite
+SKIPPED: /storage/slurm/home/66070503423@cpe.kmutt.ac.th/kuda_means/profiles/nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite does not contain NV Tools Extension (NVTX) data.
+[3/8] Executing 'nvtx_sum' stats report
+[4/8] Executing 'osrt_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls    Avg (ns)     Med (ns)    Min (ns)   Max (ns)    StdDev (ns)            Name         
+ --------  ---------------  ---------  ------------  -----------  --------  -----------  ------------  ----------------------
+     81.6      390,870,968         14  27,919,354.9  7,109,410.5     1,503  100,175,215  39,166,659.5  poll                  
+     17.0       81,248,473        535     151,866.3      6,542.0       200   15,317,670     769,418.8  ioctl                 
+      1.0        4,879,994         20     243,999.7      6,122.0     1,222    4,445,664     990,127.8  mmap                  
+      0.1          696,728         25      27,869.1      6,202.0     1,833      442,498      86,913.2  mmap64                
+      0.1          541,257          9      60,139.7     63,440.0    52,891       68,460       5,785.1  sem_timedwait         
+      0.0          152,921         43       3,556.3      3,607.0       721        6,031       1,401.7  open64                
+      0.0          133,843          1     133,843.0    133,843.0   133,843      133,843           0.0  pthread_cond_wait     
+      0.0          126,219         27       4,674.8      3,086.0       331       26,139       5,612.7  fopen                 
+      0.0           99,066          3      33,022.0     28,293.0    24,997       45,776      11,167.6  pthread_create        
+      0.0           45,806         11       4,164.2      4,098.0       300        8,355       1,840.0  write                 
+      0.0           30,809         31         993.8         30.0        30       29,817       5,349.4  fgets                 
+      0.0           26,260          5       5,252.0      5,030.0     3,026        7,644       1,845.1  munmap                
+      0.0           24,591         21       1,171.0        932.0       291        3,086         753.4  fclose                
+      0.0           20,260         57         355.4        361.0        70        3,196         402.9  fcntl                 
+      0.0           17,904         14       1,278.9      1,288.0       410        2,284         468.0  read                  
+      0.0           15,459          6       2,576.5      2,765.0       681        4,378       1,540.0  open                  
+      0.0           12,824          2       6,412.0      6,412.0     6,141        6,683         383.3  fread                 
+      0.0           11,661          3       3,887.0      4,077.0     2,004        5,580       1,795.6  pipe2                 
+      0.0           11,422          3       3,807.3      1,032.0       912        9,478       4,911.3  pthread_cond_broadcast
+      0.0           10,189         26         391.9         30.0        20        5,801       1,190.3  fwrite                
+      0.0            9,569          2       4,784.5      4,784.5     2,926        6,643       2,628.3  socket                
+      0.0            9,267          1       9,267.0      9,267.0     9,267        9,267           0.0  connect               
+      0.0            2,184          1       2,184.0      2,184.0     2,184        2,184           0.0  bind                  
+      0.0            1,764          7         252.0        250.0       241          271          11.9  dup                   
+      0.0              771          1         771.0        771.0       771          771           0.0  listen                
+
+[5/8] Executing 'cuda_api_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)     Med (ns)    Min (ns)    Max (ns)   StdDev (ns)                Name               
+ --------  ---------------  ---------  -----------  -----------  ---------  ----------  -----------  ---------------------------------
+     79.4      110,250,661         22  5,011,393.7  5,023,688.0  4,898,552   5,203,608     66,063.8  cudaStreamSynchronize            
+     12.1       16,763,950          5  3,352,790.0    334,904.0      3,717  15,916,946  7,026,852.5  cudaHostAlloc                    
+      4.4        6,115,565          5  1,223,113.0    168,097.0      3,817   5,577,627  2,438,623.3  cudaFreeHost                     
+      1.1        1,530,182        702      2,179.7      1,674.0      1,563      34,394      2,434.9  cudaLaunchKernel                 
+      1.0        1,430,691        768      1,862.9      1,493.0      1,422      20,348      1,361.4  cudaMemcpyAsync                  
+      0.6          827,053        814      1,016.0        962.0        200      13,295        777.2  cudaEventRecord                  
+      0.6          814,121          1    814,121.0    814,121.0    814,121     814,121          0.0  cudaGetDeviceProperties_v2_v12000
+      0.2          337,629         10     33,762.9      5,500.0      1,152      94,449     41,800.7  cudaFree                         
+      0.2          255,734         10     25,573.4      2,109.0        842     159,442     49,043.2  cudaMalloc                       
+      0.1          137,262         40      3,431.6      2,850.0      1,393       8,226      2,022.7  cudaMemsetAsync                  
+      0.1          128,673         22      5,848.8      4,373.0      4,218      16,661      3,631.3  cudaMemcpyToSymbolAsync          
+      0.1           81,623        132        618.4        400.5        230       2,995        493.2  cudaStreamWaitEvent              
+      0.0           24,319         68        357.6        211.0        190       3,536        445.5  cudaEventCreate                  
+      0.0           23,765          3      7,921.7      1,292.0      1,072      21,401     11,674.0  cudaStreamCreateWithFlags        
+      0.0           20,800          3      6,933.3      2,825.0      1,152      16,823      8,605.5  cudaStreamDestroy                
+      0.0           20,419         72        283.6        160.0        130       4,969        619.2  cudaEventDestroy                 
+      0.0            4,669          4      1,167.3        296.0        180       3,897      1,821.0  cudaEventCreateWithFlags         
+      0.0            2,184          1      2,184.0      2,184.0      2,184       2,184          0.0  cudaEventSynchronize             
+      0.0            1,222          1      1,222.0      1,222.0      1,222       1,222          0.0  cuModuleGetLoadingMode           
+
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     97.6       29,256,479        620  47,187.9  46,880.0    45,953    50,241        758.0  void kuda::<unnamed>::accumulate_privatized_v5_kernel<(bool)1>(const float *, const float *, double…
+      2.1          622,536         62  10,040.9  10,064.0     9,504    10,208        116.8  void kuda::<unnamed>::assign_v5_kernel<(bool)1>(const float *, const float *, int *, int, int, int) 
+      0.3          101,345         20   5,067.3   5,056.0     5,025     5,312         58.0  kuda::<unnamed>::update_centroids_v5_kernel(float *, const double *, const int *, double *, int, in…
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count  Avg (ns)   Med (ns)   Min (ns)  Max (ns)  StdDev (ns)      Operation     
+ --------  ---------------  -----  ---------  ---------  --------  --------  -----------  ------------------
+     99.5      111,206,945    686  162,109.2  165,841.5       416   181,922     19,439.8  [CUDA memcpy HtoD]
+      0.5          536,901     84    6,391.7    8,480.0       896     8,672      3,373.8  [CUDA memcpy DtoH]
+      0.0           24,192     40      604.8      576.0       320     1,152        268.6  [CUDA memset]     
+      0.0           18,368     20      918.4      896.0       896     1,184         64.1  [CUDA memcpy DtoD]
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)      Operation     
+ ----------  -----  --------  --------  --------  --------  -----------  ------------------
+  2,816.008    686     4.105     4.194     0.002     4.194        0.476  [CUDA memcpy HtoD]
+      8.007     84     0.095     0.131     0.000     0.131        0.058  [CUDA memcpy DtoH]
+      0.083     40     0.002     0.002     0.000     0.004        0.002  [CUDA memset]     
+      0.041     20     0.002     0.002     0.002     0.002        0.000  [CUDA memcpy DtoD]
+
+Generated:
+    /storage/slurm/home/66070503423@cpe.kmutt.ac.th/kuda_means/profiles/nsys_v5_sm_89_N1000000_D32_K16_job30912.nsys-rep
+    /storage/slurm/home/66070503423@cpe.kmutt.ac.th/kuda_means/profiles/nsys_v5_sm_89_N1000000_D32_K16_job30912.sqlite
