@@ -10,13 +10,13 @@ An honest, profiling-guided investigation of GPU K-Means clustering—exposing t
 - **Automated Quality Gates:** Every PR must pass CI (`make cpu`, `make test`, `clang-format`, `cppcheck`, `ruff`, `shellcheck`, JSON validation) plus GPU dynamic checks (`compute-sanitizer`, `ncu`/`nsys`) for `src/v*` kernels.
 
 ## Team Members & Contributions
-Derived from merged pull requests and closed issues on GitHub (`khemingkapat/kuda_means`) as of **30 Nov 2026** (M3 audit). PR and issue numbers link each claim to its artifacts.
+Derived from merged pull requests and closed issues on GitHub (`khemingkapat/kuda_means`) as of **1 Dec 2026** (M3). PR and issue numbers link each claim to its artifacts.
 
 | Name | Student ID | Contributions *(merged PRs → issues closed)* |
 | :--- | :--- | :--- |
-| Khem Ingkapat | 66070503408 | **Infrastructure & V0–V2:** V0 CPU baseline + shared harness (#1); pull-based workflow & traceability rules (#28); verified `docs/references.bib` (#29 → #3); GPU dispatch interface + V0 verification harness (#30 → #6); K-Means weakness taxonomy (#31 → #4); worktree support & GPU locking (#32); V1 naive kernel (#33 → #7); provenance-checked IEEE plotting (#34 → #19); regime-sweep `sbatch` (#35 → #20); V1 `ncu` analysis (#36 → #8); V2 SoA + `__constant__` kernel (#37 → #10); coherence audit, V5 restore & sanitizer hygiene (#44). *Open:* V0–V5 regime sweep (#45 → #21). |
+| Khem Ingkapat | 66070503408 | **Infrastructure & V0–V2:** V0 CPU baseline + shared harness (#1); pull-based workflow & traceability rules (#28); verified `docs/references.bib` (#29 → #3); GPU dispatch interface + V0 verification harness (#30 → #6); K-Means weakness taxonomy (#31 → #4); worktree support & GPU locking (#32); V1 naive kernel (#33 → #7); provenance-checked IEEE plotting (#34 → #19); regime-sweep `sbatch` (#35 → #20); V1 `ncu` analysis (#36 → #8); V2 SoA + `__constant__` kernel (#37 → #10); coherence audit, V5 restore & sanitizer hygiene (#44); V0–V5 regime sweep on RTX 4090, A100 and T4 with crossover analysis (#45 → #21). |
 | Thanchoti Chanpetch | 66070503423 | **V5 (stretch):** pinned-memory multi-stream chunked kernel and `nsys` PCIe overlap analysis (#43 → #26, #27; epic #25). |
-| Patrik Stamm | 66070503440 | **V3–V4 & analyses:** V3 privatized shared-memory + warp-shuffle kernel (#38 → #13); V3 `ncu` analysis & shared-memory capacity wall (#39 → #14); V2 `ncu` analysis & constant-memory threshold (#40 → #11); V4 tiled-GEMM distance kernel with exact close-call re-rank (#41 → #16); V4 `ncu` analysis, regime sweep & cancellation study (#42 → #17). |
+| Patrik Stamm | 66070503440 | **V3–V4, analyses & report:** V3 privatized shared-memory + warp-shuffle kernel (#38 → #13); V3 `ncu` analysis & shared-memory capacity wall (#39 → #14); V2 `ncu` analysis & constant-memory threshold (#40 → #11); V4 tiled-GEMM distance kernel with exact close-call re-rank (#41 → #16); V4 `ncu` analysis, regime sweep & cancellation study (#42 → #17); README contributions & clean-checkout reproducibility audit (#46); IEEE report with artifact traceability (#47 → #23, #24). |
 | Kritipoom Chanla | 66070503488 | **Presentation:** project slides and final presentation. |
 
 ## Optimization Stages
