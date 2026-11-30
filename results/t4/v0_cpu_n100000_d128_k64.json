@@ -1,0 +1,34 @@
+{
+  "version": "v0",
+  "config": {
+    "n_points": 100000,
+    "dim": 128,
+    "k_clusters": 64,
+    "max_iters": 50,
+    "epsilon": 9.99999975e-05,
+    "seed": 42,
+    "warmup_runs": 0,
+    "bench_runs": 1
+  },
+  "hardware": {
+    "gpu_name": "CPU (Intel(R) Xeon(R) CPU @ 2.00GHz)",
+    "compute_cap": "none",
+    "sm_count": 0,
+    "global_mem_mb": 0.0,
+    "cuda_version": "none",
+    "git_commit": "cd6b025"
+  },
+  "metrics": {
+    "iterations": 45,
+    "sse": 91346638.331423,
+    "kernel_ms": 41415.943477,
+    "e2e_ms": 41415.943477,
+    "ms_per_iter": 920.354299
+  },
+  "verified": true,
+  "speedup_vs_v0": {
+    "v0_kernel_ms": 41415.943477,
+    "kernel_speedup": 1.0,
+    "e2e_speedup": 1.0
+  }
+}

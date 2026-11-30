@@ -14,7 +14,7 @@
     "gpu_name": "CPU (AMD Ryzen 5 7600X 6-Core Processor)",
     "compute_cap": "none",
     "sm_count": 0,
-    "global_mem_mb": 0.000000,
+    "global_mem_mb": 0.0,
     "cuda_version": "none",
     "git_commit": "unknown"
   },
@@ -25,5 +25,10 @@
     "e2e_ms": 47029.996187,
     "ms_per_iter": 940.599924
   },
-  "verified": true
+  "verified": true,
+  "speedup_vs_v0": {
+    "v0_kernel_ms": 47029.996187,
+    "kernel_speedup": 1.0,
+    "e2e_speedup": 1.0
+  }
 }

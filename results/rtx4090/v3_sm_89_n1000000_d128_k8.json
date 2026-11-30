@@ -14,7 +14,7 @@
     "gpu_name": "NVIDIA GeForce RTX 4090",
     "compute_cap": "sm_89",
     "sm_count": 128,
-    "global_mem_mb": 24080.875000,
+    "global_mem_mb": 24080.875,
     "cuda_version": "12.2",
     "git_commit": "unknown"
   },
@@ -31,5 +31,10 @@
     "assignment_mismatches": 2384,
     "max_centroid_abs_diff": 0.0068860054,
     "sse_rel_diff": 3.8287338e-09
+  },
+  "speedup_vs_v0": {
+    "v0_kernel_ms": 22062.5486,
+    "kernel_speedup": 121.92,
+    "e2e_speedup": 103.14
   }
 }
