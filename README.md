@@ -101,7 +101,21 @@ uv sync
 uv run python -m unittest discover -s tests -p "test_*.py"
 uv run python scripts/plot_results.py results/ --gpu "Tesla T4" --d 16 --k 8 --out results/figures/
 ```
-GPU-dependent Python tests skip automatically when `bin/kuda_means_gpu` or `compute-sanitizer` is missing. Inside Jupyter / Google Colab, prefix the `uv run` commands with `MPLBACKEND=Agg`: the notebook sets `MPLBACKEND` to its inline backend, which the clean `uv` environment does not include. Profiling commands for each stage are recorded at the top of its `docs/v*_analysis.md` and in the raw logs under `profiles/`.
+GPU-dependent Python tests skip automatically when `bin/kuda_means_gpu` or `compute-sanitizer` is missing. Inside Jupyter / Google Colab, prefix the `uv run` commands with `MPLBACKEND=Agg`: the notebook sets `MPLBACKEND` to its inline backend, which the clean `uv` environment does not include.
+
+### Reproducibility Audit (M3, 30 Nov 2026)
+Fresh clone of `main` at commit `cd6b025` on Google Colab (`Tesla T4`, `sm_75`), following the steps above:
+
+| Step | Result |
+| :--- | :--- |
+| `make cpu && make test` | Built `bin/kuda_means_cpu`; all CLI / JSON / CSV unit checks `PASS` |
+| `make gpu ARCH=sm_75` | Built `bin/kuda_means_gpu` |
+| V1–V5 at `N=100000, D=16, K=8` | All five `[verify] status=PASS`, `assignment_mismatches=0`, identical SSE `8388364.2639` |
+| Python tests (`unittest discover`, GPU binary present) | `55` tests `OK` |
+| `plot_results.py --gpu "Tesla T4" --d 16 --k 8` | Generated `runtime_scaling`, `speedup_vs_v0`, `kernel_vs_e2e`, `regime_crossover` (`.pdf` + `.png`) |
+| CI on `main` (`cd6b025`) | `build-and-check`: success |
+
+Fixes found by this audit: the plotting command needs an explicit `(D, K)` slice, and notebooks need `MPLBACKEND=Agg` (both reflected above). Tracing every report table/figure to `results/*.json` + `git_commit` is pending the report draft (#23). Profiling commands for each stage are recorded at the top of its `docs/v*_analysis.md` and in the raw logs under `profiles/`.
 
 ## Team Workflow & Pull-Based Issue Queue
 We use a **pull-based GitHub Issue workflow** instead of rigid 4-way silos so no single teammate's schedule blocks the team:
