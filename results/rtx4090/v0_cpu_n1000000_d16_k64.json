@@ -1,0 +1,29 @@
+{
+  "version": "v0",
+  "config": {
+    "n_points": 1000000,
+    "dim": 16,
+    "k_clusters": 64,
+    "max_iters": 50,
+    "epsilon": 9.99999975e-05,
+    "seed": 42,
+    "warmup_runs": 0,
+    "bench_runs": 1
+  },
+  "hardware": {
+    "gpu_name": "CPU (AMD Ryzen 5 7600X 6-Core Processor)",
+    "compute_cap": "none",
+    "sm_count": 0,
+    "global_mem_mb": 0.000000,
+    "cuda_version": "none",
+    "git_commit": "unknown"
+  },
+  "metrics": {
+    "iterations": 50,
+    "sse": 58489643.613481,
+    "kernel_ms": 11889.420518,
+    "e2e_ms": 11889.420518,
+    "ms_per_iter": 237.788410
+  },
+  "verified": true
+}

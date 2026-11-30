@@ -141,8 +141,10 @@ script = textwrap.dedent(f"""\
                 "--git-commit", {git_commit!r}, "--json", str(out_json),
             ]
             print(f"[sweep] {{ver}} N={{n}} D={{d}} K={{k}} -> {{out_json.name}}", flush=True)
-            r = subprocess.run(cmd)
+            r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            print(r.stdout, flush=True)
             if r.returncode != 0:
+                print(f"[sweep] FAILED with returncode {{r.returncode}}: {{' '.join(cmd)}}", flush=True)
                 if out_json.exists():
                     out_json.unlink()
                 sys.exit(r.returncode)

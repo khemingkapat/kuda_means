@@ -2,6 +2,7 @@
 #SBATCH --job-name=kuda_sweep
 #SBATCH --output=logs/slurm-%j.log
 #SBATCH --partition=gpu4090
+#SBATCH --nodelist=gpu06.slurm.cpe.kmutt.ac.th
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
