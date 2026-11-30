@@ -67,8 +67,8 @@ int main(int argc, char **argv) {
             // accumulation drift across 50 iterations. Allow up to 0.05 centroid abs diff
             // when N >= 1,000,000 while keeping SSE relative tolerance strict (1e-3).
             const double centroid_tol = (cfg.n_points >= 1000000) ? 5e-2 : 1e-3;
-            verify_report =
-                kuda::verify_against_baseline(ref, res, cfg.n_points, cfg.dim, cfg.k_clusters, centroid_tol, 1e-3);
+            verify_report = kuda::verify_against_baseline(ref, res, cfg.n_points, cfg.dim,
+                                                          cfg.k_clusters, centroid_tol, 1e-3);
             has_verify = true;
         }
     }
