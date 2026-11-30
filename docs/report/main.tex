@@ -9,7 +9,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{url}
-\graphicspath{{../../results/figures/}}
+\graphicspath{{../../results/figures/rtx4090/}}
 
 \begin{document}
 
@@ -50,7 +50,7 @@ Our goal is not to set a speed record but to show, with profiler evidence, \emph
 
 \textbf{Timing.} We record \texttt{kernel\_ms} (GPU work, \texttt{cudaEvent}) and \texttt{e2e\_ms} (including host--device transfers), averaged over 5 runs after 1 warm-up. Each run writes a JSON record with the configuration, metrics, verification result and hardware provenance.
 
-\textbf{Hardware.} Profiling used a Tesla~T4 (\texttt{sm\_75}, 40 SMs, CUDA 13.0, Google Colab), because the KMUTT Slurm nodes block GPU performance counters. The regime sweep used one NVIDIA GeForce RTX~4090 (\texttt{sm\_89}, 128 SMs, CUDA 12.2, KMUTT Slurm), with V0 on an AMD Ryzen~5 7600X (single thread). Results from different GPUs are never mixed in one comparison. Nsight Compute locks the SM clock (585\,MHz on the T4), so its durations are used for bottleneck diagnosis, not speed claims.
+\textbf{Hardware.} Profiling used a Tesla~T4 (\texttt{sm\_75}, 40 SMs, CUDA 13.0, Google Colab), because the KMUTT Slurm nodes block GPU performance counters. The main regime sweep used one NVIDIA GeForce RTX~4090 (\texttt{sm\_89}, 128 SMs, CUDA 12.2, KMUTT Slurm), with V0 on an AMD Ryzen~5 7600X (single thread); the same 16-point sweep was repeated on an NVIDIA A100-SXM4-40GB and a Tesla~T4 (Google Colab, V0 on the host Intel Xeon). Results from different GPUs are never mixed in one comparison. Nsight Compute locks the SM clock (585\,MHz on the T4), so its durations are used for bottleneck diagnosis, not speed claims.
 
 \section{Implementations and Profiling Trail}
 Table~\ref{tab:ncu} summarizes the bottleneck each stage removed and the one it exposed.
@@ -134,10 +134,12 @@ $10^6$ & 32 & 16 & 7486.5 & 187.01 & 161.48 & \textbf{51.12} & 57.75 & 84.80 & V
 
 \textbf{Privatization is not always a win.} At large $K$, V2's global atomics outperform V3's privatized reduction (7.79 vs.\ 13.17\,ms at $(10^5,16,256)$; 63.89 vs.\ 116.66\,ms at $(10^6,16,256)$; 46.66 vs.\ 70.04\,ms at $(10^5,128,64)$). With many clusters, contention on any single address is already low, while V3 pays for a $K D$-sized shared accumulator per block and its flush.
 
+\textbf{Other GPUs.} The crossover map itself depends on the GPU (\texttt{results/a100/}, \texttt{results/t4/}). At $N=10^7$, V3 takes 136.13\,ms on the A100, 167.22\,ms on the RTX~4090 and 1188.65\,ms on the T4. At $(10^5,128,256)$, V4 takes 13.15, 28.03 and 85.24\,ms respectively and wins on all three. On the T4, however, the simpler V2 is the fastest kernel at $(10^5,16,64)$ and $(10^5,16,256)$ (21.80 and 44.56\,ms, vs.\ 35.63 and 48.54\,ms for V4), where V4 wins on the RTX~4090.
+
 \textbf{V5.} At $(10^6,32,16)$, V5 needs 84.90\,ms of kernel time and 260.30\,ms end-to-end versus 51.66\,ms and 58.57\,ms for V3 on the same GPU (\texttt{results/v5\_n1m\_d32\_k16.json}, \texttt{results/v3\_rtx4090\_n1m\_d32\_k16.json}). Nsight Systems shows 2{,}816.008\,MB of host-to-device traffic in 111.21\,ms ($\approx$25.3\,GB/s, \texttt{profiles/v5\_nsys.txt}): the data is re-streamed in every iteration. V5 is only worthwhile when $N D$ exceeds device memory.
 
 \section{Capacity Limits}
-\textbf{64\,KB constant memory (V2).} V2 keeps centroids in \texttt{\_\_constant\_\_} only while $K D \le 16{,}384$. The effect of crossing this limit is hardware-dependent. On the RTX~4090 at $(10^5, 32)$, going from $K=512$ to $K=513$ slows V2 by 50.5\% (18.62 $\to$ 28.03\,ms). On the T4 at $(10^6, 32)$ the same step makes V2 $2.24\times$ \emph{faster} (1700.79 $\to$ 758.00\,ms, \texttt{profiles/v2\_constant\_wall\_t4.txt}). Nsight Compute at $N=10^5$ shows why: the constant-memory variant is DRAM-bound (61.10\% DRAM, 50.72\% L2 hit rate) while the \texttt{\_\_ldg} variant hits L2 at 96.19\% (\texttt{profiles/v2\_ncu\_d32\_k51\{2,3\}.txt}). The constant-memory path should therefore be chosen per GPU, not by capacity alone.
+\textbf{64\,KB constant memory (V2).} V2 keeps centroids in \texttt{\_\_constant\_\_} only while $K D \le 16{,}384$. The effect of crossing this limit is hardware-dependent. Because $K=512$ and $K=513$ converge in different numbers of iterations (25 and 30), we compare time per iteration. At $(10^5, 32)$, moving from $K=512$ (constant) to $K=513$ (\texttt{\_\_ldg}) slows V2 by 25.4\% on the RTX~4090 (0.745 $\to$ 0.934\,ms) and 25.5\% on the A100 (1.147 $\to$ 1.438\,ms), but makes it $1.71\times$ \emph{faster} on the T4 (13.329 $\to$ 7.796\,ms). A separate T4 run at $(10^6, 32)$ with a fixed 10 iterations shows the same reversal: $2.24\times$ faster after the fallback (1700.79 $\to$ 758.00\,ms, \texttt{profiles/v2\_constant\_wall\_t4.txt}). Nsight Compute at $N=10^5$ shows why: the constant-memory variant is DRAM-bound (61.10\% DRAM, 50.72\% L2 hit rate) while the \texttt{\_\_ldg} variant hits L2 at 96.19\% (\texttt{profiles/v2\_ncu\_d32\_k51\{2,3\}.txt}). The constant-memory path should therefore be chosen per GPU, not by capacity alone.
 
 \textbf{Shared memory (V3).} V3 needs $8KD + 4K$ bytes of shared memory per block. On the T4 (65{,}536\,B opt-in limit) this allows $K \le 252$ at $D=32$; at $K=252$ V3 takes 417.88\,ms and at $K=253$ it falls back to global atomics and takes 767.59\,ms, losing its whole advantage over V2 (\texttt{profiles/v3\_capacity\_sweep\_t4.txt}). Occupancy already drops from 4 to 1 block per SM once two blocks no longer fit.
 
@@ -159,7 +161,7 @@ Table~\ref{tab:fail} summarizes where each optimization stops paying off.
 \toprule
 Stage & Wins when & Breaks when \\
 \midrule
-V2 & memory-bound loads (any shape) & $KD > 16{,}384$; constant path slower than \texttt{\_\_ldg} on T4 \\
+V2 & memory-bound loads; fastest at moderate $K$ on T4 & $KD > 16{,}384$; constant path slower than \texttt{\_\_ldg} on T4 \\
 V3 & small $K$, large $N$ (best at $K=8$) & large $K$ (V2 faster); $8KD+4K$ exceeds shared memory \\
 V4 & large $K$ or $D$ (up to $4.61\times$ over V3) & $K=8$ (tile padding, extra pass); cancellation without re-rank \\
 V5 & $ND$ exceeds device memory & data fits in VRAM (PCIe re-streaming) \\
@@ -170,10 +172,10 @@ V5 & $ND$ exceeds device memory & data fits in VRAM (PCIe re-streaming) \\
 Compared with the algorithmic improvements of Section~II, our kernels speed up each Lloyd iteration without changing its result, whereas k-means++~\cite{arthur2007kmeanspp} reduces bad local minima and Mini-Batch~\cite{sculley2010web} and e-means~\cite{bessa2026emeans} reduce the number of full passes at the cost of exactness. The two directions combine: an exact, regime-aware kernel choice (V3 for small $K$, V4 for large $K$ or $D$) can serve as the inner loop of a seeded or mini-batch method. No single kernel is best everywhere; a practical implementation should select the kernel from $(N,D,K)$ and the GPU's memory limits.
 
 \section{Reproducibility and Threats to Validity}
-All code, results and profiles are in the repository; the README lists exact reproduce commands, and a clean-checkout audit on a T4 rebuilt every stage and verified V1--V5 against V0. Limitations: (i) the 96 sweep records store \texttt{git\_commit} as \texttt{unknown}, so they trace to the sweep branch rather than to a commit hash; (ii) the CPU baseline and the sweep GPU are different hosts; (iii) Colab timings vary between sessions (e.g.\ V3 at $(10^6,32,16)$ on a T4 measured 5.41 and 7.05\,ms per iteration in two sessions, \texttt{results/v3\_t4\_n1m\_d32\_k16.json}, \texttt{profiles/v3\_capacity\_sweep\_t4.txt}), so we only compare versions measured in the same session; (iv) all data is synthetic Gaussian blobs; (v) the 4090 and T4 results show that some conclusions, such as the constant-memory trade-off, do not transfer between GPUs.
+All code, results and profiles are in the repository; the README lists exact reproduce commands, and a clean-checkout audit on a T4 rebuilt every stage and verified V1--V5 against V0. Limitations: (i) the 96 RTX~4090 sweep records store \texttt{git\_commit} as \texttt{unknown}, so they trace to the sweep pull request rather than to a commit hash (the A100 and T4 records carry commits \texttt{8183203} and \texttt{cd6b025}); (ii) the CPU baseline and the sweep GPU are different hosts; (iii) Colab timings vary between sessions (e.g.\ V3 at $(10^6,32,16)$ on a T4 measured 5.41 and 7.05\,ms per iteration in two sessions, \texttt{results/v3\_t4\_n1m\_d32\_k16.json}, \texttt{profiles/v3\_capacity\_sweep\_t4.txt}), so we only compare versions measured in the same session; (iv) all data is synthetic Gaussian blobs; (v) the three GPUs show that some conclusions, such as the constant-memory trade-off and the V2/V4 ranking at moderate $K$, do not transfer between GPUs.
 
 \section{Conclusion}
-Profiling-guided optimization took exact Lloyd's K-Means from a naive kernel to $100.0\times$ (V3, $N=10^7$) and $1967.7\times$ (V4, large $D$ and $K$) over a single-threaded CPU on an RTX~4090, while every stage was verified against the CPU reference. The same measurements show that each optimization has a regime where it fails: capacity cliffs, small-$K$ overhead, cancellation and PCIe re-streaming. They also show that GPU and CPU results differ on a few near-tie points because of FMA contraction. The crossover between V3 and V4 near $K=64$ is the main practical result: kernel choice should depend on the problem shape and the target GPU.
+Profiling-guided optimization took exact Lloyd's K-Means from a naive kernel to $100.0\times$ (V3, $N=10^7$) and $1967.7\times$ (V4, large $D$ and $K$) over a single-threaded CPU on an RTX~4090, while every stage was verified against the CPU reference. The same measurements show that each optimization has a regime where it fails: capacity cliffs, small-$K$ overhead, cancellation and PCIe re-streaming. They also show that GPU and CPU results differ on a few near-tie points because of FMA contraction. The crossover between V3 and V4 near $K=64$ on the RTX~4090 is the main practical result, and the A100 and T4 sweeps show that this map shifts between GPUs: kernel choice should depend on both the problem shape and the target GPU.
 
 \section*{Author Contributions}
 K.~Ingkapat: V0, harness, V1, V2, plotting, regime sweep, audit. T.~Chanpetch: V5 and its Nsight Systems analysis. P.~Stamm: V3, V4, and the V2--V4 Nsight Compute analyses. K.~Chanla: slides and final presentation.

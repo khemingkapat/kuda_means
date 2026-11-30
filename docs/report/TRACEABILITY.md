@@ -7,7 +7,7 @@ Every performance number in the report comes from a committed `results/*.json` o
 cd docs/report
 pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
-Figures are read from `results/figures/` (`\graphicspath{{../../results/figures/}}`). `references.bib` is a copy of `docs/references.bib`.
+Figures are read from `results/figures/rtx4090/` (`\graphicspath{{../../results/figures/rtx4090/}}`). `references.bib` is a copy of `docs/references.bib`.
 
 ## Tables and Figures
 | Item | Content | Source |
@@ -26,7 +26,11 @@ Figures are read from `results/figures/` (`\graphicspath{{../../results/figures/
 | V3 shared-memory bank conflicts | 6.4-way | `profiles/v3_ncu.txt` |
 | V5 vs. V3, RTX 4090, $(10^6,32,16)$ | 84.90 / 260.30 ms vs. 51.66 / 58.57 ms | `results/v5_n1m_d32_k16.json`, `results/v3_rtx4090_n1m_d32_k16.json` (commit `3b8202a`) |
 | V5 PCIe traffic | 2,816.008 MB in 111.21 ms (≈25.3 GB/s, derived) | `profiles/v5_nsys.txt` |
-| V2 constant-memory step, T4 | 1700.79 → 758.00 ms | `profiles/v2_constant_wall_t4.txt` |
+| V2 constant-memory step per iteration, $(10^5,32,512\to513)$ | RTX 4090 0.745 → 0.934 ms; A100 1.147 → 1.438 ms; T4 13.329 → 7.796 ms (`ms_per_iter`) | `results/{rtx4090,a100,t4}/v2_sm_*_n100000_d32_k51{2,3}.json` |
+| V2 constant-memory step, T4, fixed 10 iterations | 1700.79 → 758.00 ms | `profiles/v2_constant_wall_t4.txt` |
+| Other GPUs: V3 at $(10^7,16,8)$ | A100 136.13, RTX 4090 167.22, T4 1188.65 ms | `results/{a100,rtx4090,t4}/v3_sm_*_n10000000_d16_k8.json` |
+| Other GPUs: V4 at $(10^5,128,256)$ | 13.15 / 28.03 / 85.24 ms (RTX 4090 / A100 / T4) | `results/{rtx4090,a100,t4}/v4_sm_*_n100000_d128_k256.json` |
+| T4: V2 fastest at moderate $K$ | V2 21.80 / 44.56 ms vs. V4 35.63 / 48.54 ms at $(10^5,16,64)$ / $(10^5,16,256)$ | `results/t4/v{2,4}_sm_75_n100000_d16_k{64,256}.json` |
 | V2 constant vs. `__ldg`, T4 `ncu` | DRAM 61.10 %, L2 hit 50.72 % vs. 96.19 % | `profiles/v2_ncu_d32_k512.txt`, `profiles/v2_ncu_d32_k513.txt` |
 | V3 shared-memory limit, T4 | $K=252$: 417.88 ms; $K=253$: 767.59 ms | `profiles/v3_capacity_sweep_t4.txt` |
 | FMA cross-check, T4 | 56 mismatches (V1–V3); 0 with `-fmad=false` | `profiles/v3_capacity_sweep_t4.txt` |
@@ -44,9 +48,9 @@ Figures are read from `results/figures/` (`\graphicspath{{../../results/figures/
 | 2.46 | V3 / V4 at $(10^5,16,256)$ = $13.17/5.36$ |
 | 4.61 | V3 / V4 at $(10^5,128,256)$ = $60.69/13.15$ |
 | 13.8× | V1 / V3 at $(10^7,16,8)$ = $2301.14/167.22$ |
-| 50.5 % | V2 at $(10^5,32,513)$ / $(10^5,32,512)$ − 1 = $28.03/18.62 - 1$ |
+| 25.4 %, 25.5 %, 1.71× | V2 `ms_per_iter` ratios $K=513/512$: $0.934203/0.744833$ (RTX 4090), $1.438486/1.146516$ (A100); T4 $13.328788/7.795529$ |
 | 3.07× | V1 / V2 on T4 = $983.94/320.20$ |
 | ~390× | $N(D+1)$ global atomics (V2) / $160 \times K(D+1)$ block flushes (V3), from `docs/v3_analysis.md` |
 
 ## Known Traceability Gap
-The 96 RTX 4090 sweep files record `"git_commit": "unknown"` because the sweep ran outside a git checkout. They trace to branch `exp/regime-sweep` (PR #45), not to a commit hash. Re-running the sweep with `--git-commit <sha>` would close this gap.
+The 96 RTX 4090 sweep files record `"git_commit": "unknown"` because the sweep ran outside a git checkout. They trace to PR #45 (merged as `b9a8a20`), not to a commit hash. The A100 and T4 sweeps record `8183203` and `cd6b025`. Re-running the RTX 4090 sweep with `--git-commit <sha>` would close this gap.
