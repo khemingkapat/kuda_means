@@ -8,23 +8,25 @@
 #SBATCH --time=02:00:00
 
 # ==============================================================================
-# sweep_regimes.sbatch — Reproducible (N, D, K) Regime Sweep for V0–V4
+# sweep_regimes.sbatch — Reproducible 16-Point (N, D, K) Regime Sweep for V0–V5
 # ==============================================================================
 # Usage (via slurm_ctl.sh):
 #   ./.agents/scripts/slurm_ctl.sh sync
 #   ./.agents/scripts/slurm_ctl.sh submit --script sweep_regimes.sbatch \
 #       [--partition <p>] [--time <HH:MM:SS>] \
-#       [-- --versions v0,v1,v2,v3,v4 --git-commit "$(git rev-parse --short HEAD)"]
+#       [-- --versions v0,v1,v2,v3,v4,v5 --git-commit "$(git rev-parse --short HEAD)"]
 #
 # Notes:
 #   - Locks canonical benchmark constants (SEED=42, ITERS=50, EPS=1e-4) so
-#     results/*.json files remain directly comparable across runs.
-#   - Uses a 13-point representative (N, D, K) matrix:
+#     results/<gpu_tag>/*.json files remain directly comparable across runs.
+#   - Uses a 16-point representative (N, D, K) matrix:
 #       * N-scaling at (D=16, K=8): N in {10^4, 10^5, 10^6, 10^7}
 #       * Crossover grid at N=10^5 across D in {16, 128}, K in {8, 64, 256}
 #       * Crossover grid at N=10^6 across D in {16, 128}, K in {8, 64, 256}
 #         excluding (10^6, 128, 256), which alone requires ~17 min per CPU
 #         verification pass (already covered by (10^5, 128, 256) for V2/V3/V4).
+#       * Boundary probes: (10^5, 32, 512), (10^5, 32, 513) for V2 64 KB
+#         __constant__ cliff, and (10^6, 32, 16) for V5 PCIe-overlap reference.
 #   - Probes linked GPU versions once via `--version __probe__` and skips
 #     unimplemented versions cleanly; any real runtime or verification failure
 #     deletes the target JSON artifact and aborts non-zero.
@@ -32,7 +34,7 @@
 
 set -euo pipefail
 
-VERSIONS_CSV="${VERSIONS:-v0,v1,v2,v3,v4}"
+VERSIONS_CSV="${VERSIONS:-v0,v1,v2,v3,v4,v5}"
 GIT_COMMIT_ARG="${GIT_COMMIT:-}"
 
 usage() {
@@ -129,7 +131,19 @@ if [[ -z "${COMPUTE_CAP}" ]]; then
     exit 1
 fi
 GPU_ARCH="sm_${COMPUTE_CAP}"
-echo "Detected GPU Architecture: ${GPU_ARCH}"
+GPU_NAME_RAW="$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n 1)"
+case "${GPU_NAME_RAW}" in
+    *"4090"*) GPU_TAG="rtx4090" ;;
+    *"A100"*) GPU_TAG="a100" ;;
+    *"T4"*)   GPU_TAG="t4" ;;
+    *)        GPU_TAG="$(printf '%s' "${GPU_NAME_RAW}" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')" ;;
+esac
+if [[ -z "${GPU_TAG}" ]]; then
+    GPU_TAG="${GPU_ARCH}"
+fi
+RESULTS_DIR="results/${GPU_TAG}"
+mkdir -p "${RESULTS_DIR}"
+echo "Detected GPU Architecture: ${GPU_ARCH} (tag=${GPU_TAG}, out=${RESULTS_DIR})"
 
 echo "=== Build Unified GPU/CPU Binary (${GPU_ARCH}) ==="
 make clean
@@ -187,7 +201,7 @@ readonly CPU_HEAVY_WARMUP=0
 readonly CPU_HEAVY_RUNS=1
 readonly CPU_HEAVY_THRESHOLD=100000000
 
-# Representative 13-point (N, D, K) regime matrix
+# Representative 16-point (N, D, K) regime matrix
 readonly REGIMES=(
     # N-scaling at baseline (D=16, K=8)
     "10000 16 8"
@@ -205,6 +219,10 @@ readonly REGIMES=(
     "1000000 16 256"
     "1000000 128 8"
     "1000000 128 64"
+    # Targeted boundary probes (V2 64 KB __constant__ cliff + V5 PCIe-overlap reference)
+    "100000 32 512"
+    "100000 32 513"
+    "1000000 32 16"
 )
 
 if [[ "${#AVAILABLE_GPU_VERSIONS[@]}" -gt 0 ]]; then
@@ -241,7 +259,7 @@ for version in "${VALIDATED_VERSIONS[@]}"; do
         read -r n d k <<< "${regime}"
 
         if [[ "${is_cpu}" -eq 1 ]]; then
-            json_out="results/v0_cpu_n${n}_d${d}_k${k}.json"
+            json_out="${RESULTS_DIR}/v0_cpu_n${n}_d${d}_k${k}.json"
             if (( n * d * k >= CPU_HEAVY_THRESHOLD )); then
                 warmup="${CPU_HEAVY_WARMUP}"
                 runs="${CPU_HEAVY_RUNS}"
@@ -250,7 +268,7 @@ for version in "${VALIDATED_VERSIONS[@]}"; do
                 runs="${CPU_LIGHT_RUNS}"
             fi
         else
-            json_out="results/${version}_${GPU_ARCH}_n${n}_d${d}_k${k}.json"
+            json_out="${RESULTS_DIR}/${version}_${GPU_ARCH}_n${n}_d${d}_k${k}.json"
             warmup="${GPU_WARMUP}"
             runs="${GPU_RUNS}"
         fi

@@ -17,7 +17,7 @@ All metrics in this report originate from the exact same GPU partition, compute 
 | **Primary Workload** | `N=1,000,000`, `D=32`, `K=16`, `max_iters=50`, `seed=42`, `warmup=1`, `runs=5` | `results/v5_n1m_d32_k16.json` |
 | **Small Baseline** | `N=100,000`, `D=16`, `K=8`, `max_iters=50`, `seed=42`, `warmup=1`, `runs=5` | `results/v5_n100k_d16_k8.json` |
 | **Profiler Artifact** | `nsys profile --stats=true`, `iters=10`, `--no-verify` | `profiles/v5_nsys.txt` |
-| **Sanitizer Checks** | `compute-sanitizer` (`memcheck`, `racecheck`, `synccheck`) | `profiles/*check*job30912.txt` |
+| **Sanitizer Checks** | `compute-sanitizer` (`memcheck`, `racecheck`, `synccheck`) | `profiles/v5_*check_rtx4090.txt` |
 
 ---
 
@@ -95,7 +95,7 @@ This explains why V5's end-to-end runtime (`260.30 ms`) is $4.44\times$ slower t
 
 ## 5. Dynamic Sanitizer Verification
 
-All three dynamic sanitization tools from NVIDIA `compute-sanitizer` were executed on the RTX 4090 node (`profiles/*job30912.txt`) and reported zero defects:
+All three dynamic sanitization tools from NVIDIA `compute-sanitizer` were executed on the RTX 4090 node (`profiles/v5_memcheck_rtx4090.txt`, `profiles/v5_racecheck_rtx4090.txt`, `profiles/v5_synccheck_rtx4090.txt`) and reported zero defects:
 
 - **`memcheck`:** `0 errors` (no out-of-bounds accesses, valid pinned host allocations)
 - **`racecheck`:** `0 hazards` (zero shared-memory or warp shuffle race conditions across streams)

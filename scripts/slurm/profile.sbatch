@@ -47,10 +47,14 @@ fi
 
 TAG="${VERSION}_${GPU_ARCH}_N${N_PTS}_D${DIM}_K${K_CLUSTERS}_job${SLURM_JOB_ID:-local}"
 
-echo "=== [1/4] compute-sanitizer (memcheck + racecheck + synccheck) ==="
+echo "=== [1/4] compute-sanitizer (memcheck + initcheck + racecheck + synccheck) ==="
 compute-sanitizer --tool memcheck ./bin/kuda_means_gpu \
     --version "$VERSION" -n 10000 -d "$DIM" -k "$K_CLUSTERS" --iters 5 --runs 1 \
     > "profiles/memcheck_${TAG}.txt" 2>&1 || true
+
+compute-sanitizer --tool initcheck ./bin/kuda_means_gpu \
+    --version "$VERSION" -n 10000 -d "$DIM" -k "$K_CLUSTERS" --iters 5 --runs 1 \
+    > "profiles/initcheck_${TAG}.txt" 2>&1 || true
 
 compute-sanitizer --tool racecheck ./bin/kuda_means_gpu \
     --version "$VERSION" -n 10000 -d "$DIM" -k "$K_CLUSTERS" --iters 5 --runs 1 \
