@@ -1,0 +1,40 @@
+{
+  "version": "v2",
+  "config": {
+    "n_points": 1000000,
+    "dim": 128,
+    "k_clusters": 8,
+    "max_iters": 50,
+    "epsilon": 9.99999975e-05,
+    "seed": 42,
+    "warmup_runs": 1,
+    "bench_runs": 5
+  },
+  "hardware": {
+    "gpu_name": "NVIDIA A100-SXM4-40GB",
+    "compute_cap": "sm_80",
+    "sm_count": 108,
+    "global_mem_mb": 40441.375,
+    "cuda_version": "13.0",
+    "git_commit": "8183203"
+  },
+  "metrics": {
+    "iterations": 50,
+    "sse": 1128673070.986515,
+    "kernel_ms": 1259.388333,
+    "e2e_ms": 1371.013281,
+    "ms_per_iter": 25.187767
+  },
+  "verified": true,
+  "verification": {
+    "passed": true,
+    "assignment_mismatches": 2384,
+    "max_centroid_abs_diff": 0.0068860054,
+    "sse_rel_diff": 3.8287338e-09
+  },
+  "speedup_vs_v0": {
+    "v0_kernel_ms": 70191.201839,
+    "kernel_speedup": 55.73,
+    "e2e_speedup": 51.2
+  }
+}

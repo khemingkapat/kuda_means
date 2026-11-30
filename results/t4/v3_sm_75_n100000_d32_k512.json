@@ -1,0 +1,40 @@
+{
+  "version": "v3",
+  "config": {
+    "n_points": 100000,
+    "dim": 32,
+    "k_clusters": 512,
+    "max_iters": 50,
+    "epsilon": 9.99999975e-05,
+    "seed": 42,
+    "warmup_runs": 1,
+    "bench_runs": 5
+  },
+  "hardware": {
+    "gpu_name": "Tesla T4",
+    "compute_cap": "sm_75",
+    "sm_count": 40,
+    "global_mem_mb": 14912.6875,
+    "cuda_version": "13.0",
+    "git_commit": "cd6b025"
+  },
+  "metrics": {
+    "iterations": 25,
+    "sse": 12811371.343722,
+    "kernel_ms": 339.277548,
+    "e2e_ms": 342.945978,
+    "ms_per_iter": 13.571102
+  },
+  "verified": true,
+  "verification": {
+    "passed": true,
+    "assignment_mismatches": 0,
+    "max_centroid_abs_diff": 0,
+    "sse_rel_diff": 0
+  },
+  "speedup_vs_v0": {
+    "v0_kernel_ms": 34140.58992,
+    "kernel_speedup": 100.63,
+    "e2e_speedup": 99.55
+  }
+}

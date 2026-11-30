@@ -1,0 +1,40 @@
+{
+  "version": "v5",
+  "config": {
+    "n_points": 100000,
+    "dim": 128,
+    "k_clusters": 64,
+    "max_iters": 50,
+    "epsilon": 9.99999975e-05,
+    "seed": 42,
+    "warmup_runs": 1,
+    "bench_runs": 5
+  },
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 4090",
+    "compute_cap": "sm_89",
+    "sm_count": 128,
+    "global_mem_mb": 24080.875,
+    "cuda_version": "12.2",
+    "git_commit": "unknown"
+  },
+  "metrics": {
+    "iterations": 45,
+    "sse": 91346638.331423,
+    "kernel_ms": 87.494483,
+    "e2e_ms": 122.640544,
+    "ms_per_iter": 1.944322
+  },
+  "verified": true,
+  "verification": {
+    "passed": true,
+    "assignment_mismatches": 0,
+    "max_centroid_abs_diff": 0,
+    "sse_rel_diff": 0
+  },
+  "speedup_vs_v0": {
+    "v0_kernel_ms": 14350.653655,
+    "kernel_speedup": 164.02,
+    "e2e_speedup": 117.01
+  }
+}
