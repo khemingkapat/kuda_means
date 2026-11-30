@@ -7,16 +7,18 @@ Every performance number in the report comes from a committed `results/*.json` o
 cd docs/report
 pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
-Figures are read from `results/figures/rtx4090/` (`\graphicspath{{../../results/figures/rtx4090/}}`). `references.bib` is a copy of `docs/references.bib`.
+Figures are read from `results/figures/` (`\graphicspath{{../../results/figures/}}`, including `rtx4090/`, `a100/`, and `t4/`). `references.bib` is a copy of `docs/references.bib`.
 
 ## Tables and Figures
 | Item | Content | Source |
 | :--- | :--- | :--- |
-| Table I | V1→V3 bottleneck progression, Tesla T4, $N=10^6, D=32, K=16$ | `results/v1_t4_n1m_d32_k16.json` (commit `754c451`), `results/v2_t4_n1m_d32_k16.json`, `results/v3_t4_n1m_d32_k16.json` (commit `f9578a1`); `profiles/v1_ncu.txt`, `profiles/v2_ncu.txt`, `profiles/v3_ncu.txt` |
-| Table II | 16-regime kernel times V0–V5, RTX 4090 | `results/rtx4090/v{0..5}_*.json` (96 files, `verified: true`, `git_commit: unknown`), `kernel_ms` rounded to 0.01 ms (GPU) / 0.1 ms (V0); speedup = V0 / fastest GPU |
-| Table III | Failure regimes | Summary of Sections V–VII; each entry traces to the files listed below |
-| Fig. 1 | `runtime_scaling.pdf` | `scripts/plot_results.py` over `results/rtx4090/*.json` |
-| Fig. 2 | `regime_crossover.pdf`: fastest GPU stage per $(D,K)$ at $N=10^5$ | `scripts/plot_results.py` over `results/rtx4090/*.json` |
+| Table I (`tab:dof`) | Degrees of Freedom (Axes 1–3) | Conceptual synthesis of Sections II-A/B & `docs/weakness_taxonomy.md` |
+| Table II (`tab:ncu`) | V1→V3 bottleneck progression, Tesla T4, $N=10^6, D=32, K=16$ | `results/v1_t4_n1m_d32_k16.json` (commit `754c451`), `results/v2_t4_n1m_d32_k16.json`, `results/v3_t4_n1m_d32_k16.json` (commit `f9578a1`); `profiles/v1_ncu.txt`, `profiles/v2_ncu.txt`, `profiles/v3_ncu.txt` |
+| Table III (`tab:sweep`) | 16-regime kernel times V0–V5, RTX 4090 | `results/rtx4090/v{0..5}_*.json` (96 files, `verified: true`, `git_commit: unknown`), `kernel_ms` rounded to 0.01 ms (GPU) / 0.1 ms (V0); speedup = V0 / fastest GPU |
+| Table IV (`tab:dispatch`) | Failure regimes & `Auto-Lloyd` dispatch rules | Summary of Sections III–IV; each entry traces to the files listed below |
+| Fig. 1 (`fig:e2e`) | `rtx4090/kernel_vs_e2e.pdf` | `scripts/plot_results.py` over `results/rtx4090/*.json` |
+| Fig. 2 (`fig:speedup`) | `rtx4090/speedup_vs_v0.pdf` | `scripts/plot_results.py` over `results/rtx4090/*.json` |
+| Fig. 3 (`fig:crossover`) | 3-GPU `regime_crossover.pdf` triptych (`rtx4090/`, `a100/`, `t4/`) | `scripts/plot_results.py` over `results/{rtx4090,a100,t4}/*.json` |
 
 ## Numbers in the Text
 | Claim | Value(s) | Source |
@@ -51,6 +53,9 @@ Figures are read from `results/figures/rtx4090/` (`\graphicspath{{../../results/
 | 25.4 %, 25.5 %, 1.71× | V2 `ms_per_iter` ratios $K=513/512$: $0.934203/0.744833$ (RTX 4090), $1.438486/1.146516$ (A100); T4 $13.328788/7.795529$ |
 | 3.07× | V1 / V2 on T4 = $983.94/320.20$ |
 | ~390× | $N(D+1)$ global atomics (V2) / $160 \times K(D+1)$ block flushes (V3), from `docs/v3_analysis.md` |
+| 2.13× | RTX 4090 vs. A100 V4 at $(10^5,128,256)$ = $28.03/13.15$ |
+| 1.50× | V4 / V3 at $(10^7,16,8)$ = $250.83/167.22$ |
+| 13.7× | V2 / V3 at $(10^7,16,8)$ = $2294.47/167.22$ |
 
 ## Known Traceability Gap
 The 96 RTX 4090 sweep files record `"git_commit": "unknown"` because the sweep ran outside a git checkout. They trace to PR #45 (merged as `b9a8a20`), not to a commit hash. The A100 and T4 sweeps record `8183203` and `cd6b025`. Re-running the RTX 4090 sweep with `--git-commit <sha>` would close this gap.
