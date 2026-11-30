@@ -9,13 +9,15 @@ An honest, profiling-guided investigation of GPU K-Means clustering—exposing t
 - **Verified Benchmarks:** Every reported runtime or speedup comes from a committed `results/*.json` file with `verified: true`, `git_commit`, and `HardwareProvenance` (results from different GPUs are never mixed).
 - **Automated Quality Gates:** Every PR must pass CI (`make cpu`, `make test`, `clang-format`, `cppcheck`, `ruff`, `shellcheck`, JSON validation) plus GPU dynamic checks (`compute-sanitizer`, `ncu`/`nsys`) for `src/v*` kernels.
 
-## Team Members
-| Name | Student ID | Contributions *(tracked via merged PRs/Issues)* |
+## Team Members & Contributions
+Derived from merged pull requests and closed issues on GitHub (`khemingkapat/kuda_means`) as of **30 Nov 2026** (M3 audit). PR and issue numbers link each claim to its artifacts.
+
+| Name | Student ID | Contributions *(merged PRs → issues closed)* |
 | :--- | :--- | :--- |
-| Khem Ingkapat | 66070503408 | *(Updated from merged PRs at M3 audit)* |
-| Thanchoti Chanpetch | 66070503423 | *(Updated from merged PRs at M3 audit)* |
-| Patrik Stamm | 66070503440 | *(Updated from merged PRs at M3 audit)* |
-| Kritipoom Chanla | 66070503488 | *(Updated from merged PRs at M3 audit)* |
+| Khem Ingkapat | 66070503408 | **Infrastructure & V0–V2:** V0 CPU baseline + shared harness (#1); pull-based workflow & traceability rules (#28); verified `docs/references.bib` (#29 → #3); GPU dispatch interface + V0 verification harness (#30 → #6); K-Means weakness taxonomy (#31 → #4); worktree support & GPU locking (#32); V1 naive kernel (#33 → #7); provenance-checked IEEE plotting (#34 → #19); regime-sweep `sbatch` (#35 → #20); V1 `ncu` analysis (#36 → #8); V2 SoA + `__constant__` kernel (#37 → #10); coherence audit, V5 restore & sanitizer hygiene (#44). *Open:* V0–V5 regime sweep (#45 → #21). |
+| Thanchoti Chanpetch | 66070503423 | **V5 (stretch):** pinned-memory multi-stream chunked kernel and `nsys` PCIe overlap analysis (#43 → #26, #27; epic #25). |
+| Patrik Stamm | 66070503440 | **V3–V4 & analyses:** V3 privatized shared-memory + warp-shuffle kernel (#38 → #13); V3 `ncu` analysis & shared-memory capacity wall (#39 → #14); V2 `ncu` analysis & constant-memory threshold (#40 → #11); V4 tiled-GEMM distance kernel with exact close-call re-rank (#41 → #16); V4 `ncu` analysis, regime sweep & cancellation study (#42 → #17). |
+| Kritipoom Chanla | 66070503488 | No merged PRs, commits, or assigned issues on GitHub as of 30 Nov 2026. |
 
 ## Optimization Stages
 1. **V0 — CPU Baseline (`src/cpu/`):** Single-threaded C++ reference implementation on a flat $N \times D$ float array.
@@ -74,6 +76,32 @@ colab-stop kuda-means
 ```bash
 uv run python scripts/plot_results.py results/ --out results/figures/
 ```
+`results/` holds runs from several devices (Tesla T4, RTX 4090, CPU). Speedup plots refuse to mix GPUs, so select one with `--gpu`, e.g. `--gpu "Tesla T4"`.
+
+## Reproduce From a Clean Checkout
+Tested on Linux (Ubuntu / Google Colab). Needs `g++`, `make`, `python3`; CUDA 12+ (`nvcc`) for GPU builds; [`uv`](https://docs.astral.sh/uv/) for Python tooling.
+
+```bash
+git clone https://github.com/khemingkapat/kuda_means.git && cd kuda_means
+
+# 1. CPU baseline + unit test (same as CI)
+make cpu && make test
+
+# 2. GPU build (sm_75 = Tesla T4, sm_89 = RTX 4090)
+make gpu ARCH=sm_75
+
+# 3. Correctness vs. V0 for every GPU stage (prints [verify] status=PASS)
+for v in v1 v2 v3 v4 v5; do ./bin/kuda_means_gpu --version $v -n 100000 -d 16 -k 8; done
+
+# 4. Regenerate a result (same settings as results/v3_n100k_d16_k8.json) and compare
+./bin/kuda_means_gpu --version v3 -n 100000 -d 16 -k 8 --json /tmp/v3_n100k_d16_k8.json
+
+# 5. Python tests and figures
+uv sync
+uv run python -m unittest discover -s tests -p "test_*.py"
+uv run python scripts/plot_results.py results/ --gpu "Tesla T4" --out results/figures/
+```
+GPU-dependent Python tests skip automatically when `bin/kuda_means_gpu` or `compute-sanitizer` is missing. Profiling commands for each stage are recorded at the top of its `docs/v*_analysis.md` and in the raw logs under `profiles/`.
 
 ## Team Workflow & Pull-Based Issue Queue
 We use a **pull-based GitHub Issue workflow** instead of rigid 4-way silos so no single teammate's schedule blocks the team:
