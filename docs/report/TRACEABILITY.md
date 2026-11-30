@@ -16,7 +16,7 @@ Figures are read from `results/figures/` (`\graphicspath{{../../results/figures/
 | Table II | 16-regime kernel times V0–V5, RTX 4090 | `results/rtx4090/v{0..5}_*.json` (96 files, `verified: true`, `git_commit: unknown`), `kernel_ms` rounded to 0.01 ms (GPU) / 0.1 ms (V0); speedup = V0 / fastest GPU |
 | Table III | Failure regimes | Summary of Sections V–VII; each entry traces to the files listed below |
 | Fig. 1 | `runtime_scaling.pdf` | `scripts/plot_results.py` over `results/rtx4090/*.json` |
-| Fig. 2 | `regime_crossover.pdf` | `scripts/plot_results.py` over `results/rtx4090/*.json` |
+| Fig. 2 | `regime_crossover.pdf`: fastest GPU stage per $(D,K)$ at $N=10^5$ | `scripts/plot_results.py` over `results/rtx4090/*.json` |
 
 ## Numbers in the Text
 | Claim | Value(s) | Source |
