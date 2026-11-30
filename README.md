@@ -74,9 +74,9 @@ colab-stop kuda-means
 
 ### 5. Verification & Plotting (Python via `uv`)
 ```bash
-uv run python scripts/plot_results.py results/ --out results/figures/
+uv run python scripts/plot_results.py results/ --gpu "Tesla T4" --d 16 --k 8 --out results/figures/
 ```
-`results/` holds runs from several devices (Tesla T4, RTX 4090, CPU). Speedup plots refuse to mix GPUs, so select one with `--gpu`, e.g. `--gpu "Tesla T4"`.
+`results/` holds runs from several devices (Tesla T4, RTX 4090, CPU) and several problem sizes. The script refuses to mix GPUs or guess a size, so always pass `--gpu` and the `(D, K)` slice with `--d` / `--k` (add `--n` if several `N` match).
 
 ## Reproduce From a Clean Checkout
 Tested on Linux (Ubuntu / Google Colab). Needs `g++`, `make`, `python3`; CUDA 12+ (`nvcc`) for GPU builds; [`uv`](https://docs.astral.sh/uv/) for Python tooling.
@@ -99,9 +99,9 @@ for v in v1 v2 v3 v4 v5; do ./bin/kuda_means_gpu --version $v -n 100000 -d 16 -k
 # 5. Python tests and figures
 uv sync
 uv run python -m unittest discover -s tests -p "test_*.py"
-uv run python scripts/plot_results.py results/ --gpu "Tesla T4" --out results/figures/
+uv run python scripts/plot_results.py results/ --gpu "Tesla T4" --d 16 --k 8 --out results/figures/
 ```
-GPU-dependent Python tests skip automatically when `bin/kuda_means_gpu` or `compute-sanitizer` is missing. Profiling commands for each stage are recorded at the top of its `docs/v*_analysis.md` and in the raw logs under `profiles/`.
+GPU-dependent Python tests skip automatically when `bin/kuda_means_gpu` or `compute-sanitizer` is missing. Inside Jupyter / Google Colab, prefix the `uv run` commands with `MPLBACKEND=Agg`: the notebook sets `MPLBACKEND` to its inline backend, which the clean `uv` environment does not include. Profiling commands for each stage are recorded at the top of its `docs/v*_analysis.md` and in the raw logs under `profiles/`.
 
 ## Team Workflow & Pull-Based Issue Queue
 We use a **pull-based GitHub Issue workflow** instead of rigid 4-way silos so no single teammate's schedule blocks the team:
