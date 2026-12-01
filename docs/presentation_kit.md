@@ -227,7 +227,7 @@ if ((second_v[i] - top_v[i]) <= tol) {
   - **Correctness & Safety:** `0` assignment mismatches, **`0` errors** across `compute-sanitizer` (`memcheck`, `racecheck`, `synccheck`).
   - **What `nsys` Revealed (RTX 4090, $N=10^6, D=32, K=16$):**
     - Overlap works cleanly, **but** PCIe takes **`162 µs`/chunk** (`25.32 GB/s`, PCIe 4.0 x16 peak) while the RTX 4090 computes each chunk in **`47 µs`** (3.4× faster compute than transfer!).
-    - Because **Lloyd's 1982 global barrier** requires all $N$ points before updating centroids, V5 re-streams the entire dataset over PCIe every iteration (`2,816 MB` in 10 iters; **69.2% PCIe overhead** at $(10^6,16,8)$) → `260.3 ms` e2e vs. V3's `58.6 ms` (`4.44×` slower when data fits in VRAM).
+    - Because **Lloyd's 1982 global barrier** requires all $N$ points before updating centroids, V5 re-streams the entire dataset over PCIe every iteration (`2,816 MB` in 10 iters; **69.2% PCIe overhead** at $(10^6,16,8)$) → `259.2 ms` e2e vs. V3's `60.0 ms` (`4.32×` slower when data fits in VRAM).
   - **Takeaway:** V5 is strictly an **out-of-core necessity** when $4ND > \text{VRAM}$.
 
 **Crucial Code Snippet (`src/v5_streaming/kmeans_v5.cu`, lines 420–433):**
