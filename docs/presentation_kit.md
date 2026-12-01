@@ -3,7 +3,7 @@
 > **Course:** CPE 393 — GPU Programming (KMUTT)  
 > **Audience:** Course professors and classmates  
 > **Time Budget:** **~10 minutes speaking** (15-minute hard cap → 5-minute buffer for transitions, human error, and Q&A)  
-> **Note for Slide Designer (Kritipoom):** This document is a self-contained **content & asset pack** following the chronological flow of [docs/report/main.tex](./report/main.tex). The ~12 main + 3 backup slide breakdown and visual suggestions below are **flexible starting points—feel free to merge, split, or restyle slides** however best fits your aesthetic! Every number, code excerpt, and terminal line here is verified directly against committed `src/`, `results/`, and `profiles/` files.
+> **Note for Slide Designer (Kritipoom):** This document is a self-contained **content & asset pack** following the chronological flow of [docs/report/main.tex](./report/main.tex). The ~12 main + 3 reference/questionable-point sections below are **flexible starting points—feel free to merge, split, or restyle slides** however best fits your aesthetic! Every number, code excerpt, and terminal line here is verified directly against committed `src/`, `results/`, and `profiles/` files.
 
 ---
 
@@ -36,7 +36,7 @@ uv run python scripts/plot_results.py results/t4/      --gpu "Tesla T4"         
 | **2** | **Patrik Stamm** | Slides 5–8 | **~3.5 min** | V3 Privatization & limits, V4 Tiled GEMM (`1967.7×`), small-$K$ overhead & Top-2 cancellation fix |
 | **3** | **Thanchoti Chanpetch** | Slide 9 | **~1.5 min** | V5 Multi-stream out-of-core streaming, `nsys` PCIe re-streaming trade-off & 1982 global barrier |
 | **4** | **Kritipoom Chanla** | Slides 10–12 | **~2.0 min** | 3-GPU Cross-Architecture comparison, `Auto-Lloyd` synthesis, Future Streaming-EMA & Wrap-up |
-| — | **All Team** | Backups A–C | **5.0 min buffer** | Transitions, live buffer, and professor/classmate Q&A |
+| — | **All Team** | Reference A–C | **5.0 min buffer** | Transitions, live buffer, and discussion of questionable points |
 
 ---
 
@@ -323,18 +323,18 @@ for (size_t c = 0; c < plan.num_chunks; ++c) {
 
 ---
 
-## BACKUP / APPENDIX SLIDES (For 5-Minute Q&A Buffer)
+## QUESTIONABLE POINTS & REFERENCE TABLES
 
-### Backup A — Why 4 Large-$N$ Regimes Had Mismatches (FMA Contraction Proof)
-- **What happened:** On 4 regimes with $N \ge 10^6$, **every** GPU kernel (V1–V5) across **all 3 GPUs** produced the **exact same** mismatch counts (`157`, `2384`, `1291`, `304`) and **exact same** `max_centroid_abs_diff` (up to `0.037`), with `sse_rel_diff < 1e-8`.
-- **Root cause:** `nvcc` contracts `dist_sq += diff * diff` into a single-rounding FMA (`-fmad=true`), while `g++` rounds multiply and add separately.
-- **Proof (`profiles/v3_capacity_sweep_t4.txt`, $N=10^6, D=32, K=128$):**
+### Reference A — FMA Contraction Proof (4 Large-$N$ Regimes with Identical Mismatches)
+- **Point:** Four $N \ge 10^6$ regimes show small non-zero assignment mismatches against V0 CPU, requiring centroid tolerance `5e-2` instead of `1e-3`.
+- **Explanation:** On all 4 regimes, **every** GPU kernel (V1–V5) across **all 3 GPUs** produces the **exact same** mismatch counts (`157`, `2384`, `1291`, `304`) and **exact same** `max_centroid_abs_diff` (up to `0.037`), with `sse_rel_diff < 1e-8`. `nvcc` contracts `dist_sq += diff * diff` into a single-rounding FMA (`-fmad=true`), while `g++` rounds multiply and add separately.
+- **Verification (`profiles/v3_capacity_sweep_t4.txt`, $N=10^6, D=32, K=128$):**
   - Default `-fmad=true`: V1, V2, V3 all have `56` identical mismatches.
   - Recompiled with `nvcc -fmad=false`: **`0` mismatches** and V0's exact SSE (`181643979.2185`), at virtually identical speed (`233.94` vs. `237.28 ms`).
 
 ---
 
-### Backup B — Full 16-Regime RTX 4090 Table (`results/rtx4090/*.json`, `kernel_ms`)
+### Reference B — Full 16-Regime RTX 4090 Table (`results/rtx4090/*.json`, `kernel_ms`)
 
 | $(N, D, K)$ | V0 (CPU) | V1 | V2 | V3 | V4 | V5 | Fastest | Speedup |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -357,15 +357,14 @@ for (size_t c = 0; c < plan.num_chunks; ++c) {
 
 ---
 
-### Backup C — Rapid-Fire Q&A Cheat Sheet (For All 4 Speakers)
+### Reference C — Questionable Points & Technical Explanations
 
-- **"Why didn't you use `cuBLAS` or Tensor Cores for V4?"**
-  - `cuBLAS` forces materializing an $N \times K$ distance matrix in global DRAM (2 extra memory passes), hurting small/medium $(K, D)$. A custom tiled GEMM lets us fuse top-2 argmin + exact re-rank in registers with zero $N \times K$ buffer. Tensor Cores (FP16/TF32) would worsen catastrophic cancellation vs. exact FP32 Lloyd.
-- **"Why `64 × 64 × 16` instead of shrinking V4's tile to fit $K=8$?"**
-  - Shrinking `kTileN` to 8 cuts data reuse from `64×` down to `8×` (losing GEMM's advantage), and V4's 2nd accumulation pass (`11.95 ms`) alone costs almost as much as V3's entire single-pass kernel (`12.21 ms`). Meanwhile `kTileK=16` fits $D=16$ in 1 step with only 8.45 KB shared memory.
-- **"Did you include the CPU AoS→SoA transpose in `e2e_ms`?"**
-  - No—`e2e_ms` measures steady-state H2D + compute + D2H assuming SoA residency (consistent with `cudaMalloc` also being outside the timed loop across V1–V5).
-- **"Why use `double` in V3 shared memory if it halves $K_{\max}$ and causes bank conflicts?"**
-  - To preserve exact numerical parity with V0–V2 (`double` sums) so we isolated pure hardware effects without changing precision mid-study.
-- **"Why is V5 slower than V3? Did V5 fail?"**
-  - No—V5 guarantees constant ~12.6 MB VRAM regardless of $N$ with verified PCIe/compute overlap (`0` sanitizer errors), and quantifies a real systems lesson: Lloyd's 1982 global barrier forces full-dataset PCIe re-streaming every iteration, which you only pay when $4ND > \text{VRAM}$.
+| Point | Explanation |
+| :--- | :--- |
+| **Custom tiled GEMM instead of `cuBLAS` / Tensor Cores in V4** | `cuBLAS` forces materializing an $N \times K$ distance matrix in global DRAM (2 extra memory passes), hurting small/medium $(K, D)$. A custom tiled GEMM fuses top-2 argmin + exact re-rank in registers with zero $N \times K$ buffer. Tensor Cores (FP16/TF32) would worsen catastrophic cancellation vs. exact FP32 Lloyd. |
+| **Fixed `64 × 64 × 16` V4 tile instead of shrinking to fit $K=8$** | Shrinking `kTileN` to 8 cuts data reuse from `64×` down to `8×` (losing GEMM's advantage), and V4's 2nd accumulation pass (`11.95 ms`) alone costs almost as much as V3's entire single-pass kernel (`12.21 ms`). Meanwhile `kTileK=16` fits $D=16$ in 1 step using only 8.45 KB shared memory. |
+| **Host AoS→SoA transpose excluded from `e2e_ms`** | `e2e_ms` measures steady-state H2D + compute + D2H assuming SoA residency (consistent with `cudaMalloc` also being outside the timed loop across V1–V5). |
+| **`double` shared-memory accumulators in V3 (halving $K_{\max}$ and adding bank conflicts)** | Chosen to preserve exact numerical parity with V0–V2 (`double` sums) so we isolated pure hardware effects without changing precision mid-study. |
+| **V5 slower than V3 in in-VRAM benchmarks** | V5 guarantees constant ~12.6 MB VRAM regardless of $N$ with verified PCIe/compute overlap (`0` sanitizer errors). Its slower in-VRAM time quantifies a fundamental systems limit: Lloyd's 1982 global barrier forces full-dataset PCIe re-streaming every iteration, which is only paid when $4ND > \text{VRAM}$. |
+| **V5 `kernel_ms` (`0.57 ms`) slightly below V3 (`0.63 ms`) at $N=10^4$** | At $N=10^4 < 32{,}768$, V5 runs a single chunk on 1 stream; the 0.06 ms `kernel_ms` difference comes from `cudaMemsetAsync` sitting outside V5's kernel timer. End-to-end, V3 is 2.1× faster (`0.92` vs. `1.96 ms`). |
+| **`Auto-Lloyd` implementation status** | `Auto-Lloyd` is a **proposed runtime dispatch policy** synthesized from our 3-GPU empirical sweep, not a compiled `--version auto` flag in the binary. |
