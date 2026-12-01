@@ -682,6 +682,8 @@ def plot_kernel_vs_e2e(
         _stage_label(r.version, r.gpu_name, include_hw=ctx.is_mixed_hw)
         for r in ordered.itertuples()
     ]
+    if not ctx.is_mixed_hw:
+        labels = [lbl.replace(" (", "\n(") for lbl in labels]
     kernel_vals = ordered["kernel_ms"].to_numpy(dtype=float)
     e2e_vals = ordered["e2e_ms"].to_numpy(dtype=float)
     overhead_vals = np.maximum(0.0, e2e_vals - kernel_vals)
@@ -711,7 +713,10 @@ def plot_kernel_vs_e2e(
 
     ax.set_xticks(x)
     ax.set_xticklabels(
-        labels, rotation=20 if ctx.is_mixed_hw else 0, ha="right" if ctx.is_mixed_hw else "center"
+        labels,
+        rotation=20 if ctx.is_mixed_hw else 0,
+        ha="right" if ctx.is_mixed_hw else "center",
+        fontsize=7.0,
     )
     ax.set_ylabel("Time (ms)")
     ax.set_ylim(0.0, float(np.max(e2e_vals)) * 1.18)

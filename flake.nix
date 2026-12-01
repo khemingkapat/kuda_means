@@ -271,6 +271,16 @@
           exit 1
         fi
       '';
+      texEnv = pkgs.texlive.combine {
+        inherit (pkgs.texlive)
+          scheme-small
+          ieeetran
+          cite
+          booktabs
+          amsmath
+          collection-fontsrecommended
+          ;
+      };
     in
     {
       devShells.${system}.default = pkgs.mkShell {
@@ -287,6 +297,7 @@
           bash-language-server
           shellcheck
           shfmt
+          texEnv
           slurm-ssh
           slurm-scp
           slurm-ctl
