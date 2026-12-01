@@ -260,7 +260,7 @@ for (size_t c = 0; c < plan.num_chunks; ++c) {
 
 ### Slide 10 — Scaling & 3-GPU Cross-Architecture Showdown (~50 sec)
 - **Key Points (288 verified JSON benchmarks across RTX 4090, A100-SXM4, Tesla T4):**
-  1. **Bandwidth-bound ($N=10^7, D=16, K=8$, V3):** **A100 beats RTX 4090** (`136.13 ms` vs. `167.22 ms` vs. T4 `1,188.65 ms`) thanks to HBM2e (`1,555 GB/s` vs. GDDR6X `1,008 GB/s`).
+  1. **Bandwidth-bound ($N=10^7, D=16, K=8$, V3):** **A100 beats RTX 4090** (`136.13 ms` vs. `167.22 ms` vs. T4 `1,188.65 ms`) thanks to HBM2 (`1,555 GB/s` vs. GDDR6X `1,008 GB/s`).
   2. **Compute-bound ($N=10^5, D=128, K=256$, V4):** **RTX 4090 beats A100 by `2.13×`** (`13.15 ms` vs. `28.03 ms` vs. T4 `85.24 ms`) thanks to Ada's clock & FP32 density.
   3. **Hardware shifts the winning kernel:** At $(10^5, 16, 64)$ and $(10^5, 16, 256)$, **V2 wins on T4** (`21.80` / `44.56 ms`), while **V4 wins on RTX 4090 & A100**!
 - *Q&A reminder:* Never compare `(speedup×)` across GPUs directly (RTX 4090's V0 ran on Ryzen 5 7600X vs. slower Colab Xeon for A100/T4) — compare **raw `kernel_ms`** and **winning stage**!

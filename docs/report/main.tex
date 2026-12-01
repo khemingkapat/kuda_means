@@ -185,7 +185,7 @@ Table~\ref{tab:sweep} and Fig.~\ref{fig:speedup} summarize the 16-regime RTX~409
 \subsection{Three GPU Microarchitectures}
 Repeating the 16-point sweep on A100 and Tesla~T4 (\texttt{results/a100/}, \texttt{results/t4/}) shows that the crossover map itself is hardware-dependent (Fig.~\ref{fig:crossover}):
 \begin{itemize}
-\item \textbf{Bandwidth-bound ($N=10^7, D=16, K=8$):} A100's HBM2e subsystem finishes V3 in 136.13\,ms, beating RTX~4090 (167.22\,ms) and T4 (1188.65\,ms).
+\item \textbf{Bandwidth-bound ($N=10^7, D=16, K=8$):} A100's HBM2 subsystem finishes V3 in 136.13\,ms, beating RTX~4090 (167.22\,ms) and T4 (1188.65\,ms).
 \item \textbf{Compute-bound ($N=10^5, D=128, K=256$):} RTX~4090's FP32 density finishes V4 in 13.15\,ms, beating A100 (28.03\,ms, $2.13\times$ slower) and T4 (85.24\,ms).
 \item \textbf{Resource-constrained (T4):} At $(10^5,16,64)$ and $(10^5,16,256)$, the simpler V2 wins on T4 (21.80 and 44.56\,ms vs.\ 35.63 and 48.54\,ms for V4), whereas V4 wins on RTX~4090 and A100.
 \end{itemize}

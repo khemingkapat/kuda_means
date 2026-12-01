@@ -2,7 +2,7 @@
 
 > **Hardware Provenance Summary:**
 > - **NVIDIA GeForce RTX 4090** (`sm_89`, 128 SMs, 24 GB GDDR6X, 1,008 GB/s bandwidth, KMUTT Slurm `gpu06`) vs. AMD Ryzen 5 7600X CPU Baseline.
-> - **NVIDIA A100-SXM4-40GB** (`sm_80`, 108 SMs, 40 GB HBM2e, 1,555 GB/s bandwidth, Google Colab) vs. Single-threaded Intel Xeon CPU Baseline.
+> - **NVIDIA A100-SXM4-40GB** (`sm_80`, 108 SMs, 40 GB HBM2, 1,555 GB/s bandwidth, Google Colab) vs. Single-threaded Intel Xeon CPU Baseline.
 > - **NVIDIA Tesla T4** (`sm_75`, 40 SMs, 16 GB GDDR6, 320 GB/s bandwidth, Google Colab) vs. Single-threaded Intel Xeon CPU Baseline.
 >
 > **Linked Issue:** [#21](https://github.com/khemingkapat/kuda_means/issues/21) (`[6.3] Run full single-GPU V0-V4 regime sweep, commit results/*.json, and generate crossover figures`)  
@@ -15,13 +15,13 @@
 
 This report presents an empirical cross-architecture regime analysis across all six Lloyd K-Means implementations (V0 CPU baseline through V5 Streaming) evaluated on three distinct GPU microarchitectures:
 1. **Ada Lovelace (RTX 4090, `sm_89`):** Highest single-precision arithmetic density and massive L2 cache (72 MB).
-2. **Ampere Data-Center (A100-SXM4, `sm_80`):** Massive HBM2e memory bandwidth (1,555 GB/s) and large unified shared memory (up to 164 KB/block).
+2. **Ampere Data-Center (A100-SXM4, `sm_80`):** Massive HBM2 memory bandwidth (1,555 GB/s) and large unified shared memory (up to 164 KB/block).
 3. **Turing Edge/Inference (Tesla T4, `sm_75`):** Bandwidth- and compute-constrained baseline (320 GB/s, 40 SMs).
 
 ### Primary Cross-Architecture Findings
 1. **V3 Dominance on Low $(D, K)$ Scaling:**
    - In low-dimensional, few-cluster workloads ($D=16, K=8$), **V3 (Privatized Shared Reduction)** scales near-linearly across $N \in [10^4, 10^7]$ points.
-   - At $N=10^7$, **A100-SXM4 takes 136.13 ms** (beating the RTX 4090's 167.22 ms and T4's 1,188.65 ms) due to the sustained 1.55 TB/s throughput of HBM2e memory when streaming 10 million point coordinates from DRAM.
+   - At $N=10^7$, **A100-SXM4 takes 136.13 ms** (beating the RTX 4090's 167.22 ms and T4's 1,188.65 ms) due to the sustained 1.55 TB/s throughput of HBM2 memory when streaming 10 million point coordinates from DRAM.
 2. **Compute-Bound Transition (V4 Tiled MatMul GEMM Wins on Large $D$ and Large $K$):**
    - As dimensionality and cluster counts grow ($D \ge 16, K \ge 64$ and especially $D=128, K=256$), **V4 (Tiled MatMul GEMM)** completely outclasses memory-bound reduction kernels.
    - At $(N=10^5, D=128, K=256)$, V4 completes 20 iterations in **13.15 ms on RTX 4090**, **28.03 ms on A100**, and **85.24 ms on T4**. The RTX 4090 achieves a **2.13x speedup over the A100** here due to Ada Lovelace's superior clock frequency (~2.52 GHz boost vs. ~1.41 GHz) and FP32 arithmetic density (82.6 TFLOPS vs 19.5 TFLOPS FP32).
@@ -112,10 +112,10 @@ The table below lists the winning kernel version and kernel execution time [ms] 
 
 ## 5. Architectural Analysis
 
-### A. Memory-Bound Streaming: A100 (HBM2e) vs. RTX 4090 (GDDR6X)
+### A. Memory-Bound Streaming: A100 (HBM2) vs. RTX 4090 (GDDR6X)
 In low $(D, K)$ configurations where arithmetic intensity is low and the kernel is bounded by DRAM reads of the $N \times D$ coordinates:
 - At $N=10^7, D=16, K=8$, **A100-SXM4 clocks 136.13 ms**, while **RTX 4090 clocks 167.22 ms**.
-- The A100 achieves an 18.6% speed advantage because its 4-stack HBM2e subsystem sustains ~1,555 GB/s of aggregate memory bandwidth, surpassing the 1,008 GB/s 384-bit GDDR6X bus of the RTX 4090.
+- The A100 achieves an 18.6% speed advantage because its 4-stack HBM2 subsystem sustains ~1,555 GB/s of aggregate memory bandwidth, surpassing the 1,008 GB/s 384-bit GDDR6X bus of the RTX 4090.
 
 ### B. Compute-Bound Dense Arithmetic: RTX 4090 vs. A100
 In high $(D, K)$ configurations (e.g. $D=128, K=256$), the algorithm becomes compute-bound (performing 32,768 FLOPs per point per iteration):
