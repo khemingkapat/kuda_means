@@ -26,6 +26,7 @@ Figures are read from `results/figures/` (`\graphicspath{{../../results/figures/
 | V4 GEMM vs. V3 fused kernel, T4, $(10^5,128,256)$ | 62.82 ms, DRAM 94.55 %; 4.69 + 1.24 ms, IPC 2.18 | `profiles/v3_ncu_d128_k256.txt`, `profiles/v4_ncu_d128_k256.txt` |
 | V4 accumulation vs. GEMM, T4, $(10^6,32,16)$ | 11.95 ms vs. 4.02 ms | `profiles/v4_ncu.txt` |
 | V3 shared-memory bank conflicts | 6.4-way | `profiles/v3_ncu.txt` |
+| V5 vs. V3, RTX 4090, $(10^4,16,8)$ `e2e_ms` | 0.92 vs. 1.96 ms (`0.922669` vs. `1.955552`) | `results/rtx4090/v{3,5}_sm_89_n10000_d16_k8.json` |
 | V5 vs. V3, RTX 4090, $(10^6,32,16)$ | 84.90 / 260.30 ms vs. 51.66 / 58.57 ms | `results/v5_n1m_d32_k16.json`, `results/v3_rtx4090_n1m_d32_k16.json` (commit `3b8202a`) |
 | V5 PCIe traffic | 2,816.008 MB in 111.21 ms (≈25.3 GB/s, derived) | `profiles/v5_nsys.txt` |
 | V2 constant-memory step per iteration, $(10^5,32,512\to513)$ | RTX 4090 0.745 → 0.934 ms; A100 1.147 → 1.438 ms; T4 13.329 → 7.796 ms (`ms_per_iter`) | `results/{rtx4090,a100,t4}/v2_sm_*_n100000_d32_k51{2,3}.json` |

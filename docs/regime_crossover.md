@@ -27,8 +27,8 @@ This report presents an empirical cross-architecture regime analysis across all 
    - At $(N=10^5, D=128, K=256)$, V4 completes 20 iterations in **13.15 ms on RTX 4090**, **28.03 ms on A100**, and **85.24 ms on T4**. The RTX 4090 achieves a **2.13x speedup over the A100** here due to Ada Lovelace's superior clock frequency (~2.52 GHz boost vs. ~1.41 GHz) and FP32 arithmetic density (82.6 TFLOPS vs 19.5 TFLOPS FP32).
 3. **V2 Coalesced Memory Tuning on Turing (T4):**
    - On the compute-constrained Tesla T4, **V2 (Coalesced SoA + Constant Memory)** is the overall winner for moderate cluster counts at $D=16$ (e.g. $K=64$ at 21.80 ms, $K=256$ at 44.56 ms), beating both V3 (75.68 ms) and V4 (48.54 ms).
-4. **Small-$N$ Latency (V5 Streaming):**
-   - At small $N=10^4$, **V5** provides the lowest latency (**0.57 ms on RTX 4090**, **0.99 ms on A100**), where multi-stream concurrency overlaps asynchronous memory staging with small kernel launches.
+4. **Small-$N$ Latency ($N=10^4$):**
+   - At small $N=10^4$, **V5** records the lowest `kernel_ms` (**0.57 ms on RTX 4090**, **0.99 ms on A100**), though because $N=10^4 < 32{,}768$ uses only a single chunk/stream, this edge reflects `cudaMemsetAsync` sitting outside V5's kernel timer; end-to-end (`e2e_ms`), **V3** leads (**0.92 ms vs. 1.96 ms** on RTX 4090).
 5. **The Constant Memory Boundary ($K=512$ vs $K=513$ at $D=32$):**
    - At $D=32, K=512$, the centroid table is exactly $32 \times 512 \times 4 = 65,536$ bytes (64 KB). Both RTX 4090 and A100 exhibit a sharp per-iteration latency increase (+25.4% and +25.5%) when stepping to $K=513$ ($65,664$ bytes) due to falling back from `__constant__` cache to `__ldg` global reads. V4 is immune to this cliff because it tiles centroids through shared memory.
 
@@ -135,7 +135,7 @@ At $D=32$, stepping from $K=512$ ($65,536$ bytes) to $K=513$ ($65,664$ bytes) ex
   - $K=513$: $43.15$ ms / 30 iters = **1.439 ms/iter** (**+25.5% per-iteration penalty**)
 - **Tesla T4 (V2):**
   - $K=512$: $333.22$ ms / 25 iters = **13.33 ms/iter**
-  - $K=513$: $233.87$ ms / 30 iters = **7.80 ms/iter** (**-41.5% per-iteration latency**, where global `__ldg` cache bypass avoids serial constant broadcast stalls on Turing).
+  - $K=513$: $233.87$ ms / 30 iters = **7.80 ms/iter** (**-41.5% per-iteration latency**, where `ncu` shows `__ldg` achieves a 96.19% L2 hit rate vs. 50.72% / 61.10% DRAM-bound under `__constant__`).
 - **V4 GEMM Immunity:** V4 stages centroid sub-tiles into `__shared__` memory buffers rather than holding the entire set in `__constant__` memory, sidestepping the cliff across all architectures ($7.13$ ms vs $9.13$ ms on 4090; $18.96$ ms vs $23.50$ ms on A100).
 
 ---
