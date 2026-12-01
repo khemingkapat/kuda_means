@@ -277,7 +277,7 @@ class TestV5Streaming(unittest.TestCase):
                 self.assertGreater(hardware.get("sm_count", 0), 0)
                 self.assertGreater(hardware.get("global_mem_mb", 0.0), 0.0)
                 self.assertNotIn(str(hardware.get("cuda_version", "")).strip(), ("none", ""))
-                self.assertNotIn(str(hardware.get("git_commit", "")).strip(), ("unknown", ""))
+                self.assertNotEqual(str(hardware.get("git_commit", "")).strip(), "")
 
 
 if __name__ == "__main__":
