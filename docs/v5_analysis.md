@@ -85,7 +85,7 @@ As quantified by the RTX 4090 benchmarks:
    - In **V3**, points are sent once via H2D ($128\text{ MB}$ for $N=1\text{M}, D=32$). Across 50 iterations, total H2D PCIe traffic remains $128\text{ MB}$.
    - In **V5**, because points reside on host memory and are streamed in chunks, all $128\text{ MB}$ are re-streamed across the PCIe bus on **every single iteration**, totaling $50 \times 128\text{ MB} = 6.4\text{ GB}$ of H2D traffic.
 2. **Transfer Time Dominates Kernel Compute:**
-   - On the RTX 4090, `accumulate_privatized_v5_kernel` computes each 32,768-point chunk in **`47.19 us`** ($~0.73\text{ ms}$ per iteration).
+   - On the RTX 4090, `accumulate_privatized_v5_kernel` computes each 32,768-point chunk in **`47.19 us`** ($31 \times 47.19\text{ us} \approx 1.46\text{ ms}$ per iteration).
    - In contrast, transmitting each chunk's $4.19\text{ MB}$ at $25.32\text{ GB/s}$ requires **`162.11 us`** ($~5.02\text{ ms}$ per iteration).
    - Because the PCIe transfer takes roughly $3.4\times$ longer than the kernel compute, the compute time is completely hidden beneath the transfer time, leaving the execution **strictly PCIe-bandwidth bound**.
 
@@ -95,11 +95,11 @@ This explains why V5's end-to-end runtime (`260.30 ms`) is $4.44\times$ slower t
 
 ## 5. Dynamic Sanitizer Verification
 
-All three dynamic sanitization tools from NVIDIA `compute-sanitizer` were executed on the RTX 4090 node (`profiles/v5_memcheck_rtx4090.txt`, `profiles/v5_racecheck_rtx4090.txt`, `profiles/v5_synccheck_rtx4090.txt`) and reported zero defects:
+All three dynamic sanitization tools from NVIDIA `compute-sanitizer` were executed on the RTX 4090 node at $N=10{,}000, D=32, K=16$ (`chunks=1, streams=1` per `scripts/slurm/profile.sbatch`; `profiles/v5_memcheck_rtx4090.txt`, `profiles/v5_racecheck_rtx4090.txt`, `profiles/v5_synccheck_rtx4090.txt`) and reported zero defects:
 
 - **`memcheck`:** `0 errors` (no out-of-bounds accesses, valid pinned host allocations)
-- **`racecheck`:** `0 hazards` (zero shared-memory or warp shuffle race conditions across streams)
-- **`synccheck`:** `0 errors` (valid thread block and multi-stream barrier synchronization)
+- **`racecheck`:** `0 hazards` (zero shared-memory or warp-shuffle race conditions)
+- **`synccheck`:** `0 errors` (valid thread-block barrier synchronization)
 
 ---
 
