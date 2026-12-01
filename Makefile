@@ -12,10 +12,20 @@ CXX        ?= g++
 NVCC       ?= nvcc
 ARCH       ?= sm_89
 NVCC_CCBIN ?=
-GIT_COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
+GIT_COMMIT_RAW := $(shell git rev-parse --short HEAD 2>/dev/null || tr -d '[:space:]' < .git_commit 2>/dev/null || true)
+GIT_COMMIT ?= $(if $(strip $(GIT_COMMIT_RAW)),$(strip $(GIT_COMMIT_RAW)),unknown)
+GIT_COMMIT_CLEAN := $(strip $(GIT_COMMIT))
+ifeq ($(REQUIRE_GIT_COMMIT),1)
+ifeq ($(GIT_COMMIT_CLEAN),unknown)
+$(error GIT_COMMIT resolved to 'unknown'. Build from a git repo, stage .git_commit, or pass GIT_COMMIT=<sha>)
+endif
+ifeq ($(GIT_COMMIT_CLEAN),)
+$(error GIT_COMMIT is empty. Build from a git repo, stage .git_commit, or pass GIT_COMMIT=<sha>)
+endif
+endif
 
-CXXFLAGS   := -O3 -std=c++17 -Wall -Wextra -Iinclude -DKUDA_GIT_COMMIT=\"$(GIT_COMMIT)\"
-NVCCFLAGS  := -O3 -std=c++17 -arch=$(ARCH) -Iinclude --expt-relaxed-constexpr -DKUDA_GPU_BUILD -DKUDA_GIT_COMMIT=\"$(GIT_COMMIT)\"
+CXXFLAGS   := -O3 -std=c++17 -Wall -Wextra -Iinclude -DKUDA_GIT_COMMIT=\"$(GIT_COMMIT_CLEAN)\"
+NVCCFLAGS  := -O3 -std=c++17 -arch=$(ARCH) -Iinclude --expt-relaxed-constexpr -DKUDA_GPU_BUILD -DKUDA_GIT_COMMIT=\"$(GIT_COMMIT_CLEAN)\"
 
 ifneq ($(strip $(NVCC_CCBIN)),)
     NVCCFLAGS += -ccbin $(NVCC_CCBIN)

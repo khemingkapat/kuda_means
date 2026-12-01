@@ -33,11 +33,11 @@ echo "Detected GPU Architecture: ${GPU_ARCH}"
 echo "=== Build (${GPU_ARCH}) ==="
 make clean
 if [[ -x /usr/bin/g++-12 ]]; then
-    make gpu ARCH="${GPU_ARCH}" NVCC_CCBIN=/usr/bin/g++-12
+    make gpu ARCH="${GPU_ARCH}" NVCC_CCBIN=/usr/bin/g++-12 REQUIRE_GIT_COMMIT=1
 elif [[ -x /usr/bin/g++-11 ]]; then
-    make gpu ARCH="${GPU_ARCH}" NVCC_CCBIN=/usr/bin/g++-11
+    make gpu ARCH="${GPU_ARCH}" NVCC_CCBIN=/usr/bin/g++-11 REQUIRE_GIT_COMMIT=1
 else
-    make gpu ARCH="${GPU_ARCH}" NVCC="nvcc -allow-unsupported-compiler"
+    make gpu ARCH="${GPU_ARCH}" NVCC="nvcc -allow-unsupported-compiler" REQUIRE_GIT_COMMIT=1
 fi
 
 if [[ ! -x bin/kuda_means_gpu ]]; then

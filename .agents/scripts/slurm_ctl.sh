@@ -86,6 +86,13 @@ cmd_sync() {
         echo ">> Staging source & build files to ${SSH_HOST}:${REMOTE_DIR}/ ..."
     fi
 
+    local staged_git_commit=0
+    if git -C "$REPO_ROOT" rev-parse --short HEAD >/dev/null 2>&1; then
+        git -C "$REPO_ROOT" rev-parse --short HEAD > "$REPO_ROOT/.git_commit"
+        staged_git_commit=1
+    fi
+
+    local rc=0
     rsync -avz "${dry_run_flag[@]}" \
         --exclude='.git/' \
         --exclude='.venv/' \
@@ -98,6 +105,7 @@ cmd_sync() {
         --exclude='docs/' \
         --exclude='__pycache__/' \
         --include='Makefile' \
+        --include='.git_commit' \
         --include='include/' \
         --include='include/**' \
         --include='src/' \
@@ -108,7 +116,12 @@ cmd_sync() {
         --include='scripts/slurm/' \
         --include='scripts/slurm/*.sbatch' \
         --exclude='*' \
-        "$REPO_ROOT/" "${SSH_HOST}:${REMOTE_DIR}/"
+        "$REPO_ROOT/" "${SSH_HOST}:${REMOTE_DIR}/" || rc=$?
+
+    if [[ "$staged_git_commit" -eq 1 ]]; then
+        rm -f "$REPO_ROOT/.git_commit"
+    fi
+    return "$rc"
 }
 
 check_queue_ceiling() {

@@ -35,8 +35,8 @@ echo "Detected GPU Architecture: ${GPU_ARCH}"
 
 echo "=== Build CPU & GPU Targets (${GPU_ARCH}) ==="
 make clean
-make cpu CXX=g++-12
-make gpu ARCH="${GPU_ARCH}" NVCC_CCBIN=/usr/bin/g++-12
+make cpu CXX=g++-12 REQUIRE_GIT_COMMIT=1
+make gpu ARCH="${GPU_ARCH}" NVCC_CCBIN=/usr/bin/g++-12 REQUIRE_GIT_COMMIT=1
 
 echo "=== Run Benchmark ==="
 if [[ -x bin/kuda_means_gpu ]]; then

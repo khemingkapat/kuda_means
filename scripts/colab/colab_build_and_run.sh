@@ -40,19 +40,25 @@ fi
 TARBALL="$(mktemp /tmp/kuda_means_src_XXXXXX.tar.gz)"
 LAUNCHER="$(mktemp /tmp/kuda_means_colab_XXXXXX.py)"
 trap 'rm -f "$TARBALL" "$LAUNCHER"' EXIT
+GIT_COMMIT_ARG="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || tr -d '[:space:]' < "$REPO_ROOT/.git_commit" 2>/dev/null || true)"
+if [[ -z "$GIT_COMMIT_ARG" || "$GIT_COMMIT_ARG" == "unknown" ]]; then
+    echo "ERROR: Could not resolve git commit SHA for Colab build." >&2
+    exit 1
+fi
 
 echo "==> Packaging Makefile, include/, src/, tests/..."
 tar -czf "$TARBALL" -C "$REPO_ROOT" \
     --exclude='*.o' --exclude='bin' --exclude='build' \
     Makefile include src tests
 
-python3 - "$TARBALL" "$LAUNCHER" "$ARCH" "${EXTRA_ARGS[@]}" << 'PYEOF'
+python3 - "$TARBALL" "$LAUNCHER" "$ARCH" "$GIT_COMMIT_ARG" "${EXTRA_ARGS[@]}" << 'PYEOF'
 import base64, pathlib, sys, textwrap
 
 tar_path   = pathlib.Path(sys.argv[1])
 out_path   = pathlib.Path(sys.argv[2])
 arch       = sys.argv[3]
-extra_args = sys.argv[4:]
+git_commit = sys.argv[4]
+extra_args = sys.argv[5:]
 
 b64_data = base64.b64encode(tar_path.read_bytes()).decode("ascii")
 
@@ -61,6 +67,8 @@ script = textwrap.dedent(f"""\
 
     work_dir = pathlib.Path("/content/kuda_means")
     work_dir.mkdir(parents=True, exist_ok=True)
+    arch = {arch!r}
+    git_commit = {git_commit!r}
 
     raw = base64.b64decode({b64_data!r})
     with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
@@ -70,15 +78,15 @@ script = textwrap.dedent(f"""\
     print("[colab] GPU info:")
     subprocess.run(["nvidia-smi", "--query-gpu=name,compute_cap,memory.total", "--format=csv"], check=False)
 
-    print(f"[colab] Building project (ARCH={arch})...")
+    print(f"[colab] Building project (ARCH={{arch}}, GIT_COMMIT={{git_commit}})...")
     r = subprocess.run(["make", "clean"], capture_output=True, text=True)
-    r = subprocess.run(["make", "cpu"], capture_output=True, text=True)
+    r = subprocess.run(["make", "cpu", f"GIT_COMMIT={{git_commit}}", "REQUIRE_GIT_COMMIT=1"], capture_output=True, text=True)
     sys.stdout.write(r.stdout)
     if r.returncode != 0:
         sys.stderr.write(r.stderr)
         sys.exit(r.returncode)
 
-    r = subprocess.run(["make", "gpu", f"ARCH={arch}"], capture_output=True, text=True)
+    r = subprocess.run(["make", "gpu", f"ARCH={{arch}}", f"GIT_COMMIT={{git_commit}}", "REQUIRE_GIT_COMMIT=1"], capture_output=True, text=True)
     sys.stdout.write(r.stdout)
     if r.returncode != 0:
         sys.stderr.write(r.stderr)

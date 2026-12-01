@@ -12,6 +12,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install build & static analysis tools
         run: |
@@ -57,17 +59,68 @@ jobs:
         with:
           args: "format --check ."
 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Run Python unit tests
+        run: uv run python -m unittest discover -s tests -v
+
       - name: Validate benchmark JSON files
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_BASE_REF: ${{ github.base_ref }}
         run: |
           python3 - <<'EOF'
-          import json, pathlib, sys
+          import json, os, pathlib, subprocess, sys
+
+          changed_results: set[str] = set()
+          if os.environ.get("GITHUB_EVENT_NAME") == "pull_request" and os.environ.get("GITHUB_BASE_REF"):
+              base_ref = f"origin/{os.environ['GITHUB_BASE_REF']}"
+              diff = subprocess.run(
+                  [
+                      "git",
+                      "diff",
+                      "--name-only",
+                      "--no-renames",
+                      "--diff-filter=AM",
+                      f"{base_ref}...HEAD",
+                      "--",
+                      "results",
+                  ],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+              if diff.returncode != 0:
+                  print(
+                      f"ERROR: git diff against {base_ref} failed: {diff.stderr.strip()}",
+                      file=sys.stderr,
+                  )
+                  sys.exit(1)
+              changed_results = {
+                  line.strip() for line in diff.stdout.splitlines() if line.strip().endswith(".json")
+              }
+
           bad = 0
           for p in sorted(pathlib.Path("results").rglob("*.json")):
               try:
-                  json.loads(p.read_text(encoding="utf-8"))
+                  data = json.loads(p.read_text(encoding="utf-8"))
                   print(f"OK: {p}")
               except Exception as exc:
                   print(f"INVALID JSON: {p}: {exc}", file=sys.stderr)
                   bad += 1
+                  continue
+
+              if p.as_posix() in changed_results:
+                  hw = data.get("hardware") if isinstance(data, dict) else None
+                  raw_commit = hw.get("git_commit") if isinstance(hw, dict) else None
+                  commit = raw_commit.strip() if isinstance(raw_commit, str) else ""
+                  if commit in ("", "unknown"):
+                      print(
+                          f"MISSING PROVENANCE: {p} has hardware.git_commit={raw_commit!r}. "
+                          "New/modified benchmark JSONs must record a real git commit SHA.",
+                          file=sys.stderr,
+                      )
+                      bad += 1
           sys.exit(1 if bad else 0)
           EOF
