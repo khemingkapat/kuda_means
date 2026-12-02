@@ -147,7 +147,11 @@ echo "Detected GPU Architecture: ${GPU_ARCH} (tag=${GPU_TAG}, out=${RESULTS_DIR}
 
 echo "=== Build Unified GPU/CPU Binary (${GPU_ARCH}) ==="
 make clean
-make gpu ARCH="${GPU_ARCH}" NVCC_CCBIN=/usr/bin/g++-12
+if [[ -n "${GIT_COMMIT_ARG}" ]]; then
+    make gpu ARCH="${GPU_ARCH}" NVCC_CCBIN=/usr/bin/g++-12 GIT_COMMIT="${GIT_COMMIT_ARG}" REQUIRE_GIT_COMMIT=1
+else
+    make gpu ARCH="${GPU_ARCH}" NVCC_CCBIN=/usr/bin/g++-12 REQUIRE_GIT_COMMIT=1
+fi
 
 if [[ ! -x bin/kuda_means_gpu ]]; then
     echo "ERROR: bin/kuda_means_gpu was not produced by make gpu." >&2

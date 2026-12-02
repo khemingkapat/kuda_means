@@ -24,7 +24,7 @@ fi
 SESSION="kuda-means"
 TIMEOUT="7200"
 VERSIONS_CSV="v0,v1,v2,v3,v4,v5"
-GIT_COMMIT_ARG="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+GIT_COMMIT_ARG="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || tr -d '[:space:]' < "$REPO_ROOT/.git_commit" 2>/dev/null || true)"
 
 usage() {
     cat <<'EOF'
@@ -60,6 +60,11 @@ done
 
 if ! command -v colab >/dev/null 2>&1; then
     echo "ERROR: 'colab' CLI not found. Enter 'nix develop' or install google-colab-cli." >&2
+    exit 1
+fi
+
+if [[ -z "$GIT_COMMIT_ARG" || "$GIT_COMMIT_ARG" == "unknown" ]]; then
+    echo "ERROR: Could not resolve git commit SHA. Pass --git-commit <sha>." >&2
     exit 1
 fi
 
@@ -110,8 +115,12 @@ script = textwrap.dedent(f"""\
         gpu_tag = re.sub(r"[^a-z0-9]", "", gpu_name.lower()) or arch
 
     print(f"[colab] GPU={{gpu_name}} arch={{arch}} tag={{gpu_tag}}")
+    git_commit = {git_commit!r}
     subprocess.run(["make", "clean"], check=True)
-    subprocess.run(["make", "gpu", f"ARCH={{arch}}"], check=True)
+    subprocess.run(
+        ["make", "gpu", f"ARCH={{arch}}", f"GIT_COMMIT={{git_commit}}", "REQUIRE_GIT_COMMIT=1"],
+        check=True,
+    )
 
     results_dir = work_dir / "results" / gpu_tag
     results_dir.mkdir(parents=True, exist_ok=True)

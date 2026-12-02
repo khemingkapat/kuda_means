@@ -30,6 +30,7 @@ __pycache__/
 logs/*.log
 slurm-*.log
 *.tmp
+.git_commit
 
 # Large profiler artifacts (track curated reports explicitly with git add -f if needed)
 profiles/*.ncu-rep

@@ -22,7 +22,7 @@ g++ --version | head -n 1
 
 echo "=== Build CPU Baseline ==="
 make clean
-make cpu
+make cpu REQUIRE_GIT_COMMIT=1
 
 echo "=== Run CPU Baseline ==="
 ./bin/kuda_means_cpu "$@"
